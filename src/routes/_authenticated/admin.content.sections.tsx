@@ -1,22 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "motion/react";
 import { Save } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { MediaUrlField } from "@/components/admin/MediaPicker";
-import { Field, TextInput, TextArea, Toggle, PrimaryButton, StatusLine } from "@/components/admin/CmsForm";
+import { Field, TextInput, TextArea, PrimaryButton } from "@/components/admin/CmsForm";
+import { PublishConfirm } from "@/components/admin/PublishConfirm";
+import { homeSectionSchema, type HomeSectionInput } from "@/lib/cms-schemas";
+import { useZodDraft } from "@/lib/use-zod-draft";
 
-interface HomeSection {
+interface HomeSection extends HomeSectionInput {
   id: string;
-  section_key: string;
-  eyebrow: string | null;
-  title: string | null;
-  body: string | null;
-  media_url: string | null;
-  media_alt: string | null;
-  cta_label: string | null;
-  cta_href: string | null;
-  is_published: boolean;
 }
 
 const KEYS: { key: string; label: string; desc: string; showMedia: boolean }[] = [
@@ -31,7 +27,6 @@ export const Route = createFileRoute("/_authenticated/admin/content/sections")({
 });
 
 function SectionsEditor() {
-  const [status, setStatus] = useState<{ tone: "info" | "success" | "error"; msg: string } | null>(null);
   const qc = useQueryClient();
 
   const q = useQuery({
@@ -46,37 +41,31 @@ function SectionsEditor() {
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["admin", "home-sections"] });
     qc.invalidateQueries({ queryKey: ["home-content"] });
+    qc.invalidateQueries({ queryKey: ["home-content-preview"] });
   };
 
   return (
     <section aria-labelledby="sections-title" className="max-w-3xl">
-      <h1 id="sections-title" className="font-editorial text-2xl">Home sections</h1>
+      <p className="text-[11px] uppercase tracking-[0.24em] text-primary/70">Home / Sections</p>
+      <h1 id="sections-title" className="mt-1 font-editorial text-3xl">Home sections</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Each section maps to a block on the homepage. Missing rows are created on save.
       </p>
-      {status && (
-        <div className="mt-3">
-          <StatusLine tone={status.tone}>{status.msg}</StatusLine>
-        </div>
-      )}
       {q.isError && (
         <p role="alert" className="mt-6 text-sm text-destructive">
           {(q.error as Error).message}
         </p>
       )}
-      <div className="mt-6 space-y-6">
-        {KEYS.map((k) => {
+      <div className="mt-6 space-y-5">
+        {KEYS.map((k, i) => {
           const existing = q.data?.find((s) => s.section_key === k.key);
           return (
             <SectionRow
               key={k.key}
+              index={i}
               meta={k}
               existing={existing ?? null}
-              onSaved={(msg) => {
-                setStatus({ tone: "success", msg });
-                invalidate();
-              }}
-              onError={(msg) => setStatus({ tone: "error", msg })}
+              onChange={invalidate}
             />
           );
         })}
@@ -88,103 +77,163 @@ function SectionsEditor() {
 function SectionRow({
   meta,
   existing,
-  onSaved,
-  onError,
+  onChange,
+  index,
 }: {
   meta: { key: string; label: string; desc: string; showMedia: boolean };
   existing: HomeSection | null;
-  onSaved: (msg: string) => void;
-  onError: (msg: string) => void;
+  onChange: () => void;
+  index: number;
 }) {
-  const [draft, setDraft] = useState<Partial<HomeSection>>({
-    section_key: meta.key,
-    eyebrow: existing?.eyebrow ?? "",
-    title: existing?.title ?? "",
-    body: existing?.body ?? "",
-    media_url: existing?.media_url ?? "",
-    media_alt: existing?.media_alt ?? "",
-    cta_label: existing?.cta_label ?? "",
-    cta_href: existing?.cta_href ?? "",
-    is_published: existing?.is_published ?? true,
-  });
+  const { draft, set, errors, dirty, validateNow, reset } = useZodDraft<HomeSectionInput>(
+    {
+      section_key: meta.key,
+      eyebrow: existing?.eyebrow ?? null,
+      title: existing?.title ?? null,
+      body: existing?.body ?? null,
+      media_url: existing?.media_url ?? null,
+      media_alt: existing?.media_alt ?? null,
+      cta_label: existing?.cta_label ?? null,
+      cta_href: existing?.cta_href ?? null,
+      is_published: existing?.is_published ?? true,
+    },
+    homeSectionSchema,
+  );
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
+    const parsed = validateNow();
+    if (!parsed) {
+      toast.error("Please fix the highlighted fields");
+      return;
+    }
     setSaving(true);
-    const payload = {
-      section_key: meta.key,
-      eyebrow: draft.eyebrow || null,
-      title: draft.title || null,
-      body: draft.body || null,
-      media_url: draft.media_url || null,
-      media_alt: draft.media_alt || null,
-      cta_label: draft.cta_label || null,
-      cta_href: draft.cta_href || null,
-      is_published: !!draft.is_published,
-    };
     const { error } = existing
-      ? await supabase.from("home_sections").update(payload).eq("id", existing.id)
-      : await supabase.from("home_sections").insert(payload);
+      ? await supabase.from("home_sections").update(parsed).eq("id", existing.id)
+      : await supabase.from("home_sections").insert(parsed);
     setSaving(false);
-    if (error) onError(error.message);
-    else onSaved(`Saved "${meta.label}".`);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(`Saved “${meta.label}”`);
+      reset(parsed);
+      onChange();
+    }
+  };
+
+  const flipPublish = async (next: boolean) => {
+    if (existing) {
+      const { error } = await supabase
+        .from("home_sections")
+        .update({ is_published: next })
+        .eq("id", existing.id);
+      if (error) throw error;
+    } else {
+      const { error } = await supabase.from("home_sections").insert({ ...draft, is_published: next });
+      if (error) throw error;
+    }
+    toast.success(next ? `${meta.label} published` : `${meta.label} unpublished`);
+    onChange();
   };
 
   return (
-    <article className="rounded-2xl border border-border/60 bg-canvas p-5 shadow-clay-sm">
-      <header className="flex items-start justify-between gap-3 border-b border-border/40 pb-3">
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: "spring", stiffness: 340, damping: 28, delay: index * 0.03 }}
+      className="overflow-hidden rounded-3xl border border-border/60 bg-canvas shadow-clay-sm"
+    >
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border/40 bg-alabaster/50 px-5 py-3">
         <div>
           <h2 className="font-editorial text-lg">{meta.label}</h2>
           <p className="text-xs text-muted-foreground">{meta.desc}</p>
         </div>
-        <Toggle
-          checked={!!draft.is_published}
-          onChange={(v) => setDraft({ ...draft, is_published: v })}
-          label={draft.is_published ? "Published" : "Draft"}
+        <PublishConfirm
+          published={!!draft.is_published}
+          onConfirm={flipPublish}
+          itemLabel={meta.label}
         />
       </header>
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <Field label="Eyebrow">
-          <TextInput value={draft.eyebrow ?? ""} onChange={(e) => setDraft({ ...draft, eyebrow: e.target.value })} />
+      <div className="grid gap-4 p-5 md:grid-cols-2">
+        <Field label="Eyebrow" error={errors.eyebrow}>
+          <TextInput
+            value={draft.eyebrow ?? ""}
+            invalid={!!errors.eyebrow}
+            onChange={(e) => set("eyebrow", e.target.value || null)}
+          />
         </Field>
-        <Field label="Title">
-          <TextInput value={draft.title ?? ""} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+        <Field label="Title" error={errors.title}>
+          <TextInput
+            value={draft.title ?? ""}
+            invalid={!!errors.title}
+            onChange={(e) => set("title", e.target.value || null)}
+          />
         </Field>
         <div className="md:col-span-2">
-          <Field label="Body">
-            <TextArea rows={4} value={draft.body ?? ""} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />
+          <Field label="Body" error={errors.body}>
+            <TextArea
+              rows={4}
+              value={draft.body ?? ""}
+              invalid={!!errors.body}
+              onChange={(e) => set("body", e.target.value || null)}
+            />
           </Field>
         </div>
         {meta.showMedia && (
           <>
             <div className="md:col-span-2">
-              <MediaUrlField
-                label="Media URL"
-                value={draft.media_url ?? ""}
-                onChange={(url) => setDraft({ ...draft, media_url: url })}
-              />
+              <Field label="Media URL" error={errors.media_url}>
+                <MediaUrlField
+                  label="Media URL"
+                  value={draft.media_url ?? ""}
+                  onChange={(url) => set("media_url", url || null)}
+                />
+              </Field>
             </div>
-            <Field label="Media alt text">
+            <Field label="Media alt text" error={errors.media_alt}>
               <TextInput
                 value={draft.media_alt ?? ""}
-                onChange={(e) => setDraft({ ...draft, media_alt: e.target.value })}
+                invalid={!!errors.media_alt}
+                onChange={(e) => set("media_alt", e.target.value || null)}
               />
             </Field>
           </>
         )}
-        <Field label="CTA label">
-          <TextInput value={draft.cta_label ?? ""} onChange={(e) => setDraft({ ...draft, cta_label: e.target.value })} />
+        <Field label="CTA label" error={errors.cta_label}>
+          <TextInput
+            value={draft.cta_label ?? ""}
+            invalid={!!errors.cta_label}
+            onChange={(e) => set("cta_label", e.target.value || null)}
+          />
         </Field>
-        <Field label="CTA link">
-          <TextInput value={draft.cta_href ?? ""} onChange={(e) => setDraft({ ...draft, cta_href: e.target.value })} />
+        <Field label="CTA link" error={errors.cta_href}>
+          <TextInput
+            value={draft.cta_href ?? ""}
+            invalid={!!errors.cta_href}
+            onChange={(e) => set("cta_href", e.target.value || null)}
+          />
         </Field>
       </div>
-      <div className="mt-4 flex justify-end">
-        <PrimaryButton onClick={save} disabled={saving}>
-          <Save className="h-3.5 w-3.5" aria-hidden="true" />
-          {saving ? "Saving…" : "Save"}
-        </PrimaryButton>
+      <div className="flex items-center justify-end gap-3 border-t border-border/40 bg-alabaster/40 px-5 py-3">
+        <AnimatePresence>
+          {dirty && (
+            <motion.span
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="text-[11px] uppercase tracking-wider text-muted-foreground"
+            >
+              Unsaved
+            </motion.span>
+          )}
+        </AnimatePresence>
+        <motion.div whileTap={{ scale: 0.97 }}>
+          <PrimaryButton onClick={save} disabled={saving}>
+            <Save className="h-3.5 w-3.5" aria-hidden="true" />
+            {saving ? "Saving…" : "Save"}
+          </PrimaryButton>
+        </motion.div>
       </div>
-    </article>
+    </motion.article>
   );
 }

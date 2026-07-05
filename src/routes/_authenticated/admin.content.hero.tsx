@@ -1,22 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2, ArrowUp, ArrowDown, Save } from "lucide-react";
+import { AnimatePresence, motion, Reorder } from "motion/react";
+import { Plus, Trash2, ArrowUp, ArrowDown, Save, GripVertical } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { MediaUrlField } from "@/components/admin/MediaPicker";
-import { Field, TextInput, TextArea, Toggle, PrimaryButton, GhostButton, DestructiveButton, StatusLine } from "@/components/admin/CmsForm";
+import { Field, TextInput, TextArea, PrimaryButton, GhostButton, DestructiveButton } from "@/components/admin/CmsForm";
+import { PublishConfirm } from "@/components/admin/PublishConfirm";
+import { heroSlideSchema, type HeroSlideInput } from "@/lib/cms-schemas";
+import { useZodDraft } from "@/lib/use-zod-draft";
 
-interface HeroSlide {
+interface HeroSlide extends HeroSlideInput {
   id: string;
-  order_index: number;
-  image_url: string;
-  image_alt: string;
-  eyebrow: string | null;
-  title: string;
-  subtitle: string | null;
-  cta_label: string | null;
-  cta_href: string | null;
-  is_published: boolean;
 }
 
 export const Route = createFileRoute("/_authenticated/admin/content/hero")({
@@ -25,7 +21,6 @@ export const Route = createFileRoute("/_authenticated/admin/content/hero")({
 
 function HeroSlidesEditor() {
   const qc = useQueryClient();
-  const [status, setStatus] = useState<{ tone: "info" | "success" | "error"; msg: string } | null>(null);
 
   const q = useQuery({
     queryKey: ["admin", "hero-slides"],
@@ -42,6 +37,7 @@ function HeroSlidesEditor() {
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["admin", "hero-slides"] });
     qc.invalidateQueries({ queryKey: ["home-content"] });
+    qc.invalidateQueries({ queryKey: ["home-content-preview"] });
   };
 
   const createSlide = useMutation({
@@ -57,19 +53,20 @@ function HeroSlidesEditor() {
       if (error) throw error;
     },
     onSuccess: () => {
-      setStatus({ tone: "success", msg: "Added a new draft slide." });
+      toast.success("Draft slide added");
       invalidate();
     },
-    onError: (e: Error) => setStatus({ tone: "error", msg: e.message }),
+    onError: (e: Error) => toast.error(e.message),
   });
 
   return (
     <section aria-labelledby="hero-title">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 id="hero-title" className="font-editorial text-2xl">Home hero slides</h1>
+          <p className="text-[11px] uppercase tracking-[0.24em] text-primary/70">Home / Hero</p>
+          <h1 id="hero-title" className="mt-1 font-editorial text-3xl">Hero slides</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Ordered top-to-bottom. Unpublished slides are hidden from the public carousel.
+            Ordered top-to-bottom. Unpublished slides stay out of the public carousel.
           </p>
         </div>
         <PrimaryButton onClick={() => createSlide.mutate()} disabled={createSlide.isPending}>
@@ -78,12 +75,6 @@ function HeroSlidesEditor() {
         </PrimaryButton>
       </header>
 
-      {status && (
-        <div className="mt-3">
-          <StatusLine tone={status.tone}>{status.msg}</StatusLine>
-        </div>
-      )}
-
       {q.isLoading ? (
         <p className="mt-8 text-sm text-muted-foreground">Loading…</p>
       ) : q.isError ? (
@@ -91,19 +82,26 @@ function HeroSlidesEditor() {
           {(q.error as Error).message}
         </p>
       ) : (q.data?.length ?? 0) === 0 ? (
-        <p className="mt-8 text-sm text-muted-foreground">No slides yet. Add one to get started.</p>
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-8 rounded-3xl border border-dashed border-border/60 p-10 text-center text-sm text-muted-foreground"
+        >
+          No slides yet. Add one to get started.
+        </motion.div>
       ) : (
-        <ol className="mt-6 space-y-6">
-          {q.data!.map((s, idx) => (
-            <SlideRow
-              key={s.id}
-              slide={s}
-              isFirst={idx === 0}
-              isLast={idx === q.data!.length - 1}
-              onChange={invalidate}
-              onStatus={setStatus}
-            />
-          ))}
+        <ol className="mt-6 space-y-5">
+          <AnimatePresence initial={false}>
+            {q.data!.map((s, idx) => (
+              <SlideRow
+                key={s.id}
+                slide={s}
+                isFirst={idx === 0}
+                isLast={idx === q.data!.length - 1}
+                onChange={invalidate}
+              />
+            ))}
+          </AnimatePresence>
         </ol>
       )}
     </section>
@@ -115,41 +113,53 @@ function SlideRow({
   isFirst,
   isLast,
   onChange,
-  onStatus,
 }: {
   slide: HeroSlide;
   isFirst: boolean;
   isLast: boolean;
   onChange: () => void;
-  onStatus: (s: { tone: "info" | "success" | "error"; msg: string }) => void;
 }) {
-  const [draft, setDraft] = useState<HeroSlide>(slide);
+  const { draft, set, errors, dirty, validateNow, reset } = useZodDraft<HeroSlideInput>(
+    {
+      title: slide.title,
+      eyebrow: slide.eyebrow,
+      subtitle: slide.subtitle,
+      image_url: slide.image_url,
+      image_alt: slide.image_alt,
+      cta_label: slide.cta_label,
+      cta_href: slide.cta_href,
+      order_index: slide.order_index,
+      is_published: slide.is_published,
+    },
+    heroSlideSchema,
+  );
   const [saving, setSaving] = useState(false);
-  const dirty = JSON.stringify(draft) !== JSON.stringify(slide);
 
   const save = async () => {
+    const parsed = validateNow();
+    if (!parsed) {
+      toast.error("Please fix the highlighted fields");
+      return;
+    }
     setSaving(true);
-    const { error } = await supabase
-      .from("home_hero_slides")
-      .update({
-        image_url: draft.image_url,
-        image_alt: draft.image_alt,
-        eyebrow: draft.eyebrow,
-        title: draft.title,
-        subtitle: draft.subtitle,
-        cta_label: draft.cta_label,
-        cta_href: draft.cta_href,
-        is_published: draft.is_published,
-        order_index: draft.order_index,
-      })
-      .eq("id", slide.id);
+    const { error } = await supabase.from("home_hero_slides").update(parsed).eq("id", slide.id);
     setSaving(false);
-    if (error) {
-      onStatus({ tone: "error", msg: error.message });
-    } else {
-      onStatus({ tone: "success", msg: `Saved "${draft.title}".` });
+    if (error) toast.error(error.message);
+    else {
+      toast.success(`Saved “${parsed.title}”`);
+      reset(parsed);
       onChange();
     }
+  };
+
+  const flipPublish = async (next: boolean) => {
+    const { error } = await supabase
+      .from("home_hero_slides")
+      .update({ is_published: next })
+      .eq("id", slide.id);
+    if (error) throw error;
+    toast.success(next ? "Slide published" : "Slide unpublished");
+    onChange();
   };
 
   const move = async (delta: -1 | 1) => {
@@ -157,33 +167,45 @@ function SlideRow({
       .from("home_hero_slides")
       .update({ order_index: slide.order_index + delta })
       .eq("id", slide.id);
-    if (error) onStatus({ tone: "error", msg: error.message });
+    if (error) toast.error(error.message);
     else onChange();
   };
 
   const remove = async () => {
     if (!confirm(`Delete slide "${slide.title}"?`)) return;
     const { error } = await supabase.from("home_hero_slides").delete().eq("id", slide.id);
-    if (error) onStatus({ tone: "error", msg: error.message });
+    if (error) toast.error(error.message);
     else {
-      onStatus({ tone: "success", msg: "Slide deleted." });
+      toast.success("Slide deleted");
       onChange();
     }
   };
 
   return (
-    <li className="rounded-2xl border border-border/60 bg-canvas p-5 shadow-clay-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/40 pb-3">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
-          <span>#{slide.order_index}</span>
-          <span>·</span>
-          <Toggle
-            checked={draft.is_published}
-            onChange={(v) => setDraft({ ...draft, is_published: v })}
-            label={draft.is_published ? "Published" : "Draft"}
-          />
+    <motion.li
+      layout
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      transition={{ type: "spring", stiffness: 340, damping: 28 }}
+      className="overflow-hidden rounded-3xl border border-border/60 bg-canvas shadow-clay-sm"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/40 bg-alabaster/50 px-5 py-3">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs font-mono text-primary">
+            {slide.order_index}
+          </span>
+          <div className="text-sm">
+            <p className="font-editorial text-base leading-tight">{slide.title || "Untitled"}</p>
+            <p className="text-[11px] text-muted-foreground">{slide.image_alt || "No alt yet"}</p>
+          </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
+          <PublishConfirm
+            published={slide.is_published}
+            onConfirm={flipPublish}
+            itemLabel={`slide “${slide.title}”`}
+          />
           <GhostButton onClick={() => move(-1)} disabled={isFirst} aria-label="Move slide up">
             <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
           </GhostButton>
@@ -196,57 +218,85 @@ function SlideRow({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <Field label="Title">
-          <TextInput value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+      <div className="grid gap-4 p-5 md:grid-cols-2">
+        <Field label="Title" error={errors.title}>
+          <TextInput value={draft.title} invalid={!!errors.title} onChange={(e) => set("title", e.target.value)} />
         </Field>
-        <Field label="Eyebrow (small caps)">
+        <Field label="Eyebrow (small caps)" error={errors.eyebrow}>
           <TextInput
             value={draft.eyebrow ?? ""}
-            onChange={(e) => setDraft({ ...draft, eyebrow: e.target.value || null })}
+            invalid={!!errors.eyebrow}
+            onChange={(e) => set("eyebrow", e.target.value || null)}
           />
         </Field>
-        <Field label="Subtitle">
+        <Field label="Subtitle" error={errors.subtitle}>
           <TextArea
             rows={2}
             value={draft.subtitle ?? ""}
-            onChange={(e) => setDraft({ ...draft, subtitle: e.target.value || null })}
+            invalid={!!errors.subtitle}
+            onChange={(e) => set("subtitle", e.target.value || null)}
           />
         </Field>
-        <Field label="Image alt text" hint="Describe the image for screen readers.">
+        <Field label="Image alt text" hint="Describe the image for screen readers." error={errors.image_alt}>
           <TextInput
             value={draft.image_alt}
-            onChange={(e) => setDraft({ ...draft, image_alt: e.target.value })}
+            invalid={!!errors.image_alt}
+            onChange={(e) => set("image_alt", e.target.value)}
           />
         </Field>
         <div className="md:col-span-2">
-          <MediaUrlField
-            label="Image URL"
-            value={draft.image_url}
-            onChange={(url) => setDraft({ ...draft, image_url: url })}
-          />
+          <Field label="Image URL" error={errors.image_url}>
+            <MediaUrlField
+              label="Image URL"
+              value={draft.image_url}
+              onChange={(url) => set("image_url", url)}
+            />
+          </Field>
         </div>
-        <Field label="CTA label">
+        <Field label="CTA label" error={errors.cta_label}>
           <TextInput
             value={draft.cta_label ?? ""}
-            onChange={(e) => setDraft({ ...draft, cta_label: e.target.value || null })}
+            invalid={!!errors.cta_label}
+            onChange={(e) => set("cta_label", e.target.value || null)}
           />
         </Field>
-        <Field label="CTA link (path or URL)">
+        <Field label="CTA link (path or URL)" error={errors.cta_href}>
           <TextInput
             value={draft.cta_href ?? ""}
-            onChange={(e) => setDraft({ ...draft, cta_href: e.target.value || null })}
+            invalid={!!errors.cta_href}
+            onChange={(e) => set("cta_href", e.target.value || null)}
+          />
+        </Field>
+        <Field label="Order" error={errors.order_index}>
+          <TextInput
+            type="number"
+            value={draft.order_index}
+            invalid={!!errors.order_index}
+            onChange={(e) => set("order_index", Number(e.target.value))}
           />
         </Field>
       </div>
 
-      <div className="mt-4 flex items-center justify-end gap-2">
-        {dirty && <span className="text-[11px] text-muted-foreground">Unsaved changes</span>}
-        <PrimaryButton onClick={save} disabled={!dirty || saving}>
-          <Save className="h-3.5 w-3.5" aria-hidden="true" />
-          {saving ? "Saving…" : "Save"}
-        </PrimaryButton>
+      <div className="flex items-center justify-end gap-3 border-t border-border/40 bg-alabaster/40 px-5 py-3">
+        <AnimatePresence>
+          {dirty && (
+            <motion.span
+              initial={{ opacity: 0, x: 6 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0 }}
+              className="text-[11px] uppercase tracking-wider text-muted-foreground"
+            >
+              Unsaved changes
+            </motion.span>
+          )}
+        </AnimatePresence>
+        <motion.div whileTap={{ scale: 0.97 }}>
+          <PrimaryButton onClick={save} disabled={!dirty || saving}>
+            <Save className="h-3.5 w-3.5" aria-hidden="true" />
+            {saving ? "Saving…" : "Save"}
+          </PrimaryButton>
+        </motion.div>
       </div>
-    </li>
+    </motion.li>
   );
 }
