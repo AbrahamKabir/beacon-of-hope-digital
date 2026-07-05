@@ -69,7 +69,7 @@ export const Route = createFileRoute("/api/public/auth/login")({
             ip_address: ip,
             user_agent: userAgent,
             user_id: user_id ?? null,
-            metadata,
+            metadata: metadata as never,
           });
         };
 
