@@ -17,6 +17,7 @@ async def main():
         await page.goto(f"{BASE}/auth", wait_until="networkidle")
         await page.locator('button:has-text("Forgot password?")').click()
         await page.wait_for_selector('input[type=email]')
+        await page.fill('input[type=email]', "e2e-reset@example.com")
         await page.screenshot(path=str(SHOTS / "reset_1_filled.png"))
         await page.click('button[type=submit]')
 
