@@ -29,10 +29,10 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as ApiPublicVolunteerRouteImport } from './routes/api/public/volunteer'
 import { Route as ApiPublicContactRouteImport } from './routes/api/public/contact'
 import { Route as AuthenticatedAdminVolunteersRouteImport } from './routes/_authenticated/admin.volunteers'
-import { Route as AuthenticatedAdminPreviewRouteImport } from './routes/_authenticated/admin.preview'
 import { Route as AuthenticatedAdminMediaRouteImport } from './routes/_authenticated/admin.media'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminContactsRouteImport } from './routes/_authenticated/admin.contacts'
+import { Route as AuthenticatedAdminPreviewIndexRouteImport } from './routes/_authenticated/admin.preview.index'
 import { Route as AuthenticatedAdminContentIndexRouteImport } from './routes/_authenticated/admin.content.index'
 import { Route as ApiPublicMediaSplatRouteImport } from './routes/api/public/media.$'
 import { Route as ApiPublicAuthLoginRouteImport } from './routes/api/public/auth.login'
@@ -143,12 +143,6 @@ const AuthenticatedAdminVolunteersRoute =
     path: '/volunteers',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminPreviewRoute =
-  AuthenticatedAdminPreviewRouteImport.update({
-    id: '/preview',
-    path: '/preview',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
 const AuthenticatedAdminMediaRoute = AuthenticatedAdminMediaRouteImport.update({
   id: '/media',
   path: '/media',
@@ -164,6 +158,12 @@ const AuthenticatedAdminContactsRoute =
   AuthenticatedAdminContactsRouteImport.update({
     id: '/contacts',
     path: '/contacts',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminPreviewIndexRoute =
+  AuthenticatedAdminPreviewIndexRouteImport.update({
+    id: '/preview/',
+    path: '/preview/',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminContentIndexRoute =
@@ -238,7 +238,6 @@ export interface FileRoutesByFullPath {
   '/admin/contacts': typeof AuthenticatedAdminContactsRoute
   '/admin/content': typeof AuthenticatedAdminContentRouteWithChildren
   '/admin/media': typeof AuthenticatedAdminMediaRoute
-  '/admin/preview': typeof AuthenticatedAdminPreviewRoute
   '/admin/volunteers': typeof AuthenticatedAdminVolunteersRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
@@ -252,6 +251,7 @@ export interface FileRoutesByFullPath {
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/admin/content/': typeof AuthenticatedAdminContentIndexRoute
+  '/admin/preview/': typeof AuthenticatedAdminPreviewIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -269,7 +269,6 @@ export interface FileRoutesByTo {
   '/our-work': typeof OurWorkIndexRoute
   '/admin/contacts': typeof AuthenticatedAdminContactsRoute
   '/admin/media': typeof AuthenticatedAdminMediaRoute
-  '/admin/preview': typeof AuthenticatedAdminPreviewRoute
   '/admin/volunteers': typeof AuthenticatedAdminVolunteersRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
@@ -283,6 +282,7 @@ export interface FileRoutesByTo {
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/admin/content': typeof AuthenticatedAdminContentIndexRoute
+  '/admin/preview': typeof AuthenticatedAdminPreviewIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -305,7 +305,6 @@ export interface FileRoutesById {
   '/_authenticated/admin/contacts': typeof AuthenticatedAdminContactsRoute
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRouteWithChildren
   '/_authenticated/admin/media': typeof AuthenticatedAdminMediaRoute
-  '/_authenticated/admin/preview': typeof AuthenticatedAdminPreviewRoute
   '/_authenticated/admin/volunteers': typeof AuthenticatedAdminVolunteersRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
@@ -319,6 +318,7 @@ export interface FileRoutesById {
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/_authenticated/admin/content/': typeof AuthenticatedAdminContentIndexRoute
+  '/_authenticated/admin/preview/': typeof AuthenticatedAdminPreviewIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -341,7 +341,6 @@ export interface FileRouteTypes {
     | '/admin/contacts'
     | '/admin/content'
     | '/admin/media'
-    | '/admin/preview'
     | '/admin/volunteers'
     | '/api/public/contact'
     | '/api/public/volunteer'
@@ -355,6 +354,7 @@ export interface FileRouteTypes {
     | '/api/public/auth/login'
     | '/api/public/media/$'
     | '/admin/content/'
+    | '/admin/preview/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -372,7 +372,6 @@ export interface FileRouteTypes {
     | '/our-work'
     | '/admin/contacts'
     | '/admin/media'
-    | '/admin/preview'
     | '/admin/volunteers'
     | '/api/public/contact'
     | '/api/public/volunteer'
@@ -386,6 +385,7 @@ export interface FileRouteTypes {
     | '/api/public/auth/login'
     | '/api/public/media/$'
     | '/admin/content'
+    | '/admin/preview'
   id:
     | '__root__'
     | '/'
@@ -407,7 +407,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/contacts'
     | '/_authenticated/admin/content'
     | '/_authenticated/admin/media'
-    | '/_authenticated/admin/preview'
     | '/_authenticated/admin/volunteers'
     | '/api/public/contact'
     | '/api/public/volunteer'
@@ -421,6 +420,7 @@ export interface FileRouteTypes {
     | '/api/public/auth/login'
     | '/api/public/media/$'
     | '/_authenticated/admin/content/'
+    | '/_authenticated/admin/preview/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -584,13 +584,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVolunteersRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/preview': {
-      id: '/_authenticated/admin/preview'
-      path: '/preview'
-      fullPath: '/admin/preview'
-      preLoaderRoute: typeof AuthenticatedAdminPreviewRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
     '/_authenticated/admin/media': {
       id: '/_authenticated/admin/media'
       path: '/media'
@@ -610,6 +603,13 @@ declare module '@tanstack/react-router' {
       path: '/contacts'
       fullPath: '/admin/contacts'
       preLoaderRoute: typeof AuthenticatedAdminContactsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/preview/': {
+      id: '/_authenticated/admin/preview/'
+      path: '/preview'
+      fullPath: '/admin/preview/'
+      preLoaderRoute: typeof AuthenticatedAdminPreviewIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/content/': {
@@ -712,18 +712,18 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminContactsRoute: typeof AuthenticatedAdminContactsRoute
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRouteWithChildren
   AuthenticatedAdminMediaRoute: typeof AuthenticatedAdminMediaRoute
-  AuthenticatedAdminPreviewRoute: typeof AuthenticatedAdminPreviewRoute
   AuthenticatedAdminVolunteersRoute: typeof AuthenticatedAdminVolunteersRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminPreviewIndexRoute: typeof AuthenticatedAdminPreviewIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminContactsRoute: AuthenticatedAdminContactsRoute,
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRouteWithChildren,
   AuthenticatedAdminMediaRoute: AuthenticatedAdminMediaRoute,
-  AuthenticatedAdminPreviewRoute: AuthenticatedAdminPreviewRoute,
   AuthenticatedAdminVolunteersRoute: AuthenticatedAdminVolunteersRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  AuthenticatedAdminPreviewIndexRoute: AuthenticatedAdminPreviewIndexRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =

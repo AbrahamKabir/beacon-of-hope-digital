@@ -11,7 +11,7 @@ import { VideoStorySection } from "@/components/home/VideoStorySection";
 import { ImpactMetricsSection } from "@/components/home/ImpactMetricsSection";
 import { FounderSpotlight } from "@/components/home/FounderSpotlight";
 
-export const Route = createFileRoute("/_authenticated/admin/preview")({
+export const Route = createFileRoute("/_authenticated/admin/preview/")({
   head: () => ({
     meta: [
       { title: "Draft preview — Admin" },
