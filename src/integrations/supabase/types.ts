@@ -58,6 +58,7 @@ export type Database = {
           ip_address: string | null
           message: string
           name: string
+          notes: string | null
           phone: string | null
           status: string
           subject: string | null
@@ -71,6 +72,7 @@ export type Database = {
           ip_address?: string | null
           message: string
           name: string
+          notes?: string | null
           phone?: string | null
           status?: string
           subject?: string | null
@@ -84,6 +86,7 @@ export type Database = {
           ip_address?: string | null
           message?: string
           name?: string
+          notes?: string | null
           phone?: string | null
           status?: string
           subject?: string | null
@@ -287,6 +290,45 @@ export type Database = {
           id?: string
           ip_address?: string
           success?: boolean
+        }
+        Relationships: []
+      }
+      media_assets: {
+        Row: {
+          alt_text: string | null
+          created_at: string
+          filename: string
+          id: string
+          mime_type: string | null
+          public_url: string
+          size_bytes: number | null
+          storage_path: string
+          updated_at: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          alt_text?: string | null
+          created_at?: string
+          filename: string
+          id?: string
+          mime_type?: string | null
+          public_url: string
+          size_bytes?: number | null
+          storage_path: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          alt_text?: string | null
+          created_at?: string
+          filename?: string
+          id?: string
+          mime_type?: string | null
+          public_url?: string
+          size_bytes?: number | null
+          storage_path?: string
+          updated_at?: string
+          uploaded_by?: string | null
         }
         Relationships: []
       }
@@ -505,6 +547,7 @@ export type Database = {
           ip_address: string | null
           message: string | null
           name: string
+          notes: string | null
           phone: string | null
           skills: string | null
           status: string
@@ -521,6 +564,7 @@ export type Database = {
           ip_address?: string | null
           message?: string | null
           name: string
+          notes?: string | null
           phone?: string | null
           skills?: string | null
           status?: string
@@ -537,6 +581,7 @@ export type Database = {
           ip_address?: string | null
           message?: string | null
           name?: string
+          notes?: string | null
           phone?: string | null
           skills?: string | null
           status?: string

@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
 import { Container } from "@/components/common/Container";
-import { LayoutDashboard, FileText, Users, Newspaper } from "lucide-react";
+import { LayoutDashboard, Mail, HandHeart, Image as ImageIcon, ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -9,47 +9,45 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: AdminDashboard,
+  component: AdminLayout,
 });
 
-function AdminDashboard() {
-  const { user } = Route.useRouteContext();
+const nav = [
+  { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
+  { to: "/admin/contacts", label: "Contacts", icon: Mail },
+  { to: "/admin/volunteers", label: "Volunteers", icon: HandHeart },
+  { to: "/admin/media", label: "Media", icon: ImageIcon },
+];
 
-  const tiles = [
-    { icon: Newspaper, label: "News posts", to: "/news", desc: "Publish and update announcements." },
-    { icon: FileText, label: "Programs", to: "/our-work", desc: "Manage the three-wing program content." },
-    { icon: Users, label: "Team", to: "/our-story", desc: "Update the founder and team story." },
-  ];
-
+function AdminLayout() {
   return (
-    <section className="min-h-[80vh] py-16">
+    <section className="min-h-[80vh] pb-16 pt-10">
       <Container>
-        <div className="flex items-center gap-3">
-          <LayoutDashboard className="h-5 w-5 text-primary" aria-hidden="true" />
-          <p className="text-xs uppercase tracking-[0.22em] text-primary font-sans font-medium">
-            Editor dashboard
-          </p>
-        </div>
-        <h1 className="mt-3 font-editorial text-4xl leading-tight text-balance">
-          Welcome back{user?.email ? `, ${user.email}` : ""}.
-        </h1>
-        <p className="mt-3 max-w-xl text-muted-foreground text-pretty">
-          This is the protected editorial area. Sections below link to the content
-          surfaces you can manage.
-        </p>
-
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {tiles.map((t) => (
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back to site
+        </Link>
+        <nav
+          aria-label="Admin sections"
+          className="mt-6 flex flex-wrap gap-2 border-b border-border/60 pb-3"
+        >
+          {nav.map((n) => (
             <Link
-              key={t.label}
-              to={t.to}
-              className="group rounded-3xl border border-border/60 bg-canvas p-6 shadow-clay-sm transition hover:-translate-y-0.5 hover:shadow-editorial"
+              key={n.to}
+              to={n.to}
+              activeOptions={{ exact: n.exact }}
+              className="inline-flex items-center gap-2 rounded-full border border-transparent px-4 py-1.5 text-sm text-muted-foreground transition hover:border-border hover:text-foreground data-[status=active]:border-primary/40 data-[status=active]:bg-primary/5 data-[status=active]:text-primary"
+              activeProps={{ "data-status": "active" }}
             >
-              <t.icon className="h-5 w-5 text-primary" aria-hidden="true" />
-              <h2 className="mt-4 font-editorial text-xl">{t.label}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{t.desc}</p>
+              <n.icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {n.label}
             </Link>
           ))}
+        </nav>
+        <div className="mt-8">
+          <Outlet />
         </div>
       </Container>
     </section>
