@@ -85,53 +85,62 @@ function ResetPasswordPage() {
               : "Open this page from the password reset link in your email."}
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
-            <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-foreground/80">
+          <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-4">
+            <div>
+              <label htmlFor="new-password" className="mb-1.5 block text-xs font-medium text-foreground/80">
                 New password
-              </span>
+              </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <input
+                  id="new-password"
                   type="password"
                   required
                   minLength={8}
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  disabled={!ready}
+                  disabled={!ready || busy}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? "reset-error" : "reset-hint"}
                   className="w-full rounded-full border border-border/70 bg-alabaster/50 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-primary focus:bg-canvas focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
                   placeholder="••••••••"
                 />
               </div>
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-foreground/80">
+              <p id="reset-hint" className="mt-1.5 pl-1 text-xs text-muted-foreground">
+                At least 8 characters.
+              </p>
+            </div>
+            <div>
+              <label htmlFor="confirm-password" className="mb-1.5 block text-xs font-medium text-foreground/80">
                 Confirm password
-              </span>
+              </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <input
+                  id="confirm-password"
                   type="password"
                   required
                   minLength={8}
                   autoComplete="new-password"
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
-                  disabled={!ready}
+                  disabled={!ready || busy}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? "reset-error" : undefined}
                   className="w-full rounded-full border border-border/70 bg-alabaster/50 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-primary focus:bg-canvas focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
                   placeholder="••••••••"
                 />
               </div>
-            </label>
+            </div>
 
             {error ? (
-              <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
+              <p id="reset-error" role="alert" aria-live="assertive" className="rounded-2xl bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
                 {error}
               </p>
             ) : null}
             {success ? (
-              <p role="status" className="rounded-2xl bg-primary/10 px-4 py-2.5 text-sm text-primary">
+              <p role="status" aria-live="polite" className="rounded-2xl bg-primary/10 px-4 py-2.5 text-sm text-primary">
                 {success}
               </p>
             ) : null}
@@ -139,14 +148,18 @@ function ResetPasswordPage() {
             <button
               type="submit"
               disabled={busy || !ready}
-              className="group mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-editorial transition hover:bg-primary/90 disabled:opacity-60"
+              aria-busy={busy}
+              className="group mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-editorial transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>Updating…</span>
+                </>
               ) : (
                 <>
                   Update password
-                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden="true" />
                 </>
               )}
             </button>
