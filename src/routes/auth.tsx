@@ -27,6 +27,7 @@ const signinPasswordSchema = z
 const searchSchema = z.object({
   redirect: z.string().optional(),
   mode: z.enum(["signin", "signup", "forgot"]).optional(),
+  message: z.string().optional(),
 });
 
 export const Route = createFileRoute("/auth")({
@@ -67,8 +68,10 @@ function AuthPage() {
   const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [message, setMessage] = useState<
-    { type: "success" | "error"; text: string } | null
-  >(null);
+    { type: "success" | "error" | "info"; text: string } | null
+  >(
+    search.message ? { type: "info", text: search.message } : null,
+  );
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -113,9 +116,31 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
+        // Route through server endpoint so rate limiting (5 attempts / 15 min per IP+email) applies.
+        const res = await fetch("/api/public/auth/login", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email: email.trim(), password }),
+        });
+        const payload = (await res.json().catch(() => ({}))) as {
+          error?: string;
+          access_token?: string;
+          refresh_token?: string;
+        };
+        if (!res.ok) {
+          throw new Error(
+            payload.error ??
+              (res.status === 429
+                ? "Too many attempts. Please wait 15 minutes."
+                : "Sign-in failed."),
+          );
+        }
+        if (!payload.access_token || !payload.refresh_token) {
+          throw new Error("Sign-in failed.");
+        }
+        const { error } = await supabase.auth.setSession({
+          access_token: payload.access_token,
+          refresh_token: payload.refresh_token,
         });
         if (error) throw error;
         navigate({ to: search.redirect ?? "/", replace: true });
@@ -279,11 +304,15 @@ function AuthPage() {
 
             {message ? (
               <p
+                id="auth-form-message"
                 role={message.type === "error" ? "alert" : "status"}
+                aria-live={message.type === "error" ? "assertive" : "polite"}
                 className={`rounded-2xl px-4 py-2.5 text-sm ${
                   message.type === "error"
                     ? "bg-destructive/10 text-destructive"
-                    : "bg-primary/10 text-primary"
+                    : message.type === "info"
+                      ? "bg-muted text-foreground/80"
+                      : "bg-primary/10 text-primary"
                 }`}
               >
                 {message.text}
@@ -293,14 +322,19 @@ function AuthPage() {
             <button
               type="submit"
               disabled={busy}
-              className="group mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-editorial transition hover:bg-primary/90 disabled:opacity-60"
+              aria-busy={busy}
+              aria-describedby={message ? "auth-form-message" : undefined}
+              className="group mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-editorial transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>Please wait…</span>
+                </>
               ) : (
                 <>
                   {label}
-                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden="true" />
                 </>
               )}
             </button>

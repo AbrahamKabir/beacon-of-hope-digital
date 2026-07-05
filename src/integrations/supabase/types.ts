@@ -224,6 +224,30 @@ export type Database = {
         }
         Relationships: []
       }
+      login_attempts: {
+        Row: {
+          attempted_at: string
+          email: string
+          id: string
+          ip_address: string
+          success: boolean
+        }
+        Insert: {
+          attempted_at?: string
+          email: string
+          id?: string
+          ip_address: string
+          success?: boolean
+        }
+        Update: {
+          attempted_at?: string
+          email?: string
+          id?: string
+          ip_address?: string
+          success?: boolean
+        }
+        Relationships: []
+      }
       news_posts: {
         Row: {
           body: string | null
@@ -408,6 +432,10 @@ export type Database = {
         Returns: boolean
       }
       is_content_editor: { Args: { _user_id: string }; Returns: boolean }
+      recent_login_failures: {
+        Args: { _email: string; _ip: string }
+        Returns: number
+      }
     }
     Enums: {
       app_role: "admin" | "editor" | "viewer"
