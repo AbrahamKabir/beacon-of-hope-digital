@@ -29,7 +29,7 @@ async def main():
         browser = await pw.chromium.launch(headless=True)
         ctx = await browser.new_context(viewport={"width": 1280, "height": 1800})
         page = await ctx.new_page()
-        await page.goto(f"{BASE}/auth", wait_until="domcontentloaded")
+        await page.goto(f"{BASE}/auth", wait_until="networkidle")
 
         last_msg = ""
         for i in range(6):
