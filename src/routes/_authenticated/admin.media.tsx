@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Upload, Copy, Check, Trash2, Image as ImageIcon } from "lucide-react";
+import { Loader2, Upload, Copy, Check, Trash2, Image as ImageIcon, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface MediaAsset {
