@@ -59,7 +59,7 @@ function OurWorkPreviewIndex() {
                         <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
                           /{p.slug}
                         </span>
-                        <StatusBadge published={published} />
+                        <StatusBadge published={p.is_published} />
                       </div>
                       <h2 className="font-editorial text-2xl leading-tight">{p.name}</h2>
                       {p.tagline ? (
@@ -71,8 +71,7 @@ function OurWorkPreviewIndex() {
                       </span>
                     </div>
                   </Link>
-                );
-              })}
+                ))}
               {q.data?.length === 0 && (
                 <p className="text-sm text-muted-foreground">No programs yet.</p>
               )}
