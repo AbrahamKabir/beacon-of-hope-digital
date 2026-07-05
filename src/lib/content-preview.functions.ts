@@ -11,7 +11,7 @@ export type NewsPostPreview = NewsPost & { is_published: boolean };
 
 export const getProgramsPreview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }): Promise<Program[]> => {
+  .handler(async ({ context }): Promise<ProgramPreview[]> => {
     const { data, error } = await context.supabase
       .from("programs")
       .select("*")
@@ -22,13 +22,13 @@ export const getProgramsPreview = createServerFn({ method: "GET" })
       features: (row.features as Program["features"]) ?? [],
       stats: (row.stats as Program["stats"]) ?? [],
       gallery: (row.gallery as Program["gallery"]) ?? [],
-    })) as Program[];
+    })) as ProgramPreview[];
   });
 
 export const getProgramBySlugPreview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ slug: z.string() }).parse(d))
-  .handler(async ({ data, context }): Promise<Program | null> => {
+  .handler(async ({ data, context }): Promise<ProgramPreview | null> => {
     const { data: row, error } = await context.supabase
       .from("programs")
       .select("*")
@@ -41,7 +41,7 @@ export const getProgramBySlugPreview = createServerFn({ method: "GET" })
       features: (row.features as Program["features"]) ?? [],
       stats: (row.stats as Program["stats"]) ?? [],
       gallery: (row.gallery as Program["gallery"]) ?? [],
-    } as Program;
+    } as ProgramPreview;
   });
 
 export const getNewsPostsPreview = createServerFn({ method: "GET" })
