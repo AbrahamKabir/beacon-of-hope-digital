@@ -34,6 +34,9 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<
+    { type: "success" | "error"; text: string } | null
+  >(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -46,6 +49,7 @@ function AuthPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
+    setMessage(null);
     try {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({
@@ -53,7 +57,6 @@ function AuthPage() {
           password,
         });
         if (error) throw error;
-        toast.success("Welcome back.");
         navigate({ to: search.redirect ?? "/", replace: true });
       } else {
         const { error } = await supabase.auth.signUp({
@@ -62,15 +65,19 @@ function AuthPage() {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        toast.success("Account created. Check your email to confirm.");
+        setMessage({
+          type: "success",
+          text: "Account created. Check your email to confirm before signing in.",
+        });
         setMode("signin");
       }
     } catch (err) {
-      toast.error((err as Error).message);
+      setMessage({ type: "error", text: (err as Error).message });
     } finally {
       setBusy(false);
     }
   }
+
 
   return (
     <section className="min-h-[80vh] py-16">
