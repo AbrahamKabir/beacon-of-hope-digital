@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VolunteerRouteImport } from './routes/volunteer'
 import { Route as TransparencyRouteImport } from './routes/transparency'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as OurWorkRouteImport } from './routes/our-work'
 import { Route as OurStoryRouteImport } from './routes/our-story'
 import { Route as NewsRouteImport } from './routes/news'
@@ -30,6 +31,11 @@ const VolunteerRoute = VolunteerRouteImport.update({
 const TransparencyRoute = TransparencyRouteImport.update({
   id: '/transparency',
   path: '/transparency',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OurWorkRoute = OurWorkRouteImport.update({
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/news': typeof NewsRouteWithChildren
   '/our-story': typeof OurStoryRoute
   '/our-work': typeof OurWorkRouteWithChildren
+  '/reset-password': typeof ResetPasswordRoute
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
   '/news/$slug': typeof NewsSlugRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/donate': typeof DonateRoute
   '/news': typeof NewsRouteWithChildren
   '/our-story': typeof OurStoryRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
   '/news/$slug': typeof NewsSlugRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/news': typeof NewsRouteWithChildren
   '/our-story': typeof OurStoryRoute
   '/our-work': typeof OurWorkRouteWithChildren
+  '/reset-password': typeof ResetPasswordRoute
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
   '/news/$slug': typeof NewsSlugRoute
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/our-story'
     | '/our-work'
+    | '/reset-password'
     | '/transparency'
     | '/volunteer'
     | '/news/$slug'
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/donate'
     | '/news'
     | '/our-story'
+    | '/reset-password'
     | '/transparency'
     | '/volunteer'
     | '/news/$slug'
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/our-story'
     | '/our-work'
+    | '/reset-password'
     | '/transparency'
     | '/volunteer'
     | '/news/$slug'
@@ -177,6 +189,7 @@ export interface RootRouteChildren {
   NewsRoute: typeof NewsRouteWithChildren
   OurStoryRoute: typeof OurStoryRoute
   OurWorkRoute: typeof OurWorkRouteWithChildren
+  ResetPasswordRoute: typeof ResetPasswordRoute
   TransparencyRoute: typeof TransparencyRoute
   VolunteerRoute: typeof VolunteerRoute
 }
@@ -195,6 +208,13 @@ declare module '@tanstack/react-router' {
       path: '/transparency'
       fullPath: '/transparency'
       preLoaderRoute: typeof TransparencyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/our-work': {
@@ -301,6 +321,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewsRoute: NewsRouteWithChildren,
   OurStoryRoute: OurStoryRoute,
   OurWorkRoute: OurWorkRouteWithChildren,
+  ResetPasswordRoute: ResetPasswordRoute,
   TransparencyRoute: TransparencyRoute,
   VolunteerRoute: VolunteerRoute,
 }
