@@ -24,6 +24,8 @@ import { Route as OurWorkIndexRouteImport } from './routes/our-work.index'
 import { Route as OurWorkSlugRouteImport } from './routes/our-work.$slug'
 import { Route as NewsSlugRouteImport } from './routes/news.$slug'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiPublicVolunteerRouteImport } from './routes/api/public/volunteer'
+import { Route as ApiPublicContactRouteImport } from './routes/api/public/contact'
 import { Route as ApiPublicAuthLoginRouteImport } from './routes/api/public/auth.login'
 
 const VolunteerRoute = VolunteerRouteImport.update({
@@ -100,6 +102,16 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicVolunteerRoute = ApiPublicVolunteerRouteImport.update({
+  id: '/api/public/volunteer',
+  path: '/api/public/volunteer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicContactRoute = ApiPublicContactRouteImport.update({
+  id: '/api/public/contact',
+  path: '/api/public/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAuthLoginRoute = ApiPublicAuthLoginRouteImport.update({
   id: '/api/public/auth/login',
   path: '/api/public/auth/login',
@@ -121,6 +133,8 @@ export interface FileRoutesByFullPath {
   '/news/$slug': typeof NewsSlugRoute
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work/': typeof OurWorkIndexRoute
+  '/api/public/contact': typeof ApiPublicContactRoute
+  '/api/public/volunteer': typeof ApiPublicVolunteerRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
 }
 export interface FileRoutesByTo {
@@ -137,6 +151,8 @@ export interface FileRoutesByTo {
   '/news/$slug': typeof NewsSlugRoute
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work': typeof OurWorkIndexRoute
+  '/api/public/contact': typeof ApiPublicContactRoute
+  '/api/public/volunteer': typeof ApiPublicVolunteerRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
 }
 export interface FileRoutesById {
@@ -156,6 +172,8 @@ export interface FileRoutesById {
   '/news/$slug': typeof NewsSlugRoute
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work/': typeof OurWorkIndexRoute
+  '/api/public/contact': typeof ApiPublicContactRoute
+  '/api/public/volunteer': typeof ApiPublicVolunteerRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
 }
 export interface FileRouteTypes {
@@ -175,6 +193,8 @@ export interface FileRouteTypes {
     | '/news/$slug'
     | '/our-work/$slug'
     | '/our-work/'
+    | '/api/public/contact'
+    | '/api/public/volunteer'
     | '/api/public/auth/login'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -191,6 +211,8 @@ export interface FileRouteTypes {
     | '/news/$slug'
     | '/our-work/$slug'
     | '/our-work'
+    | '/api/public/contact'
+    | '/api/public/volunteer'
     | '/api/public/auth/login'
   id:
     | '__root__'
@@ -209,6 +231,8 @@ export interface FileRouteTypes {
     | '/news/$slug'
     | '/our-work/$slug'
     | '/our-work/'
+    | '/api/public/contact'
+    | '/api/public/volunteer'
     | '/api/public/auth/login'
   fileRoutesById: FileRoutesById
 }
@@ -224,6 +248,8 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   TransparencyRoute: typeof TransparencyRoute
   VolunteerRoute: typeof VolunteerRoute
+  ApiPublicContactRoute: typeof ApiPublicContactRoute
+  ApiPublicVolunteerRoute: typeof ApiPublicVolunteerRoute
   ApiPublicAuthLoginRoute: typeof ApiPublicAuthLoginRoute
 }
 
@@ -334,6 +360,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/volunteer': {
+      id: '/api/public/volunteer'
+      path: '/api/public/volunteer'
+      fullPath: '/api/public/volunteer'
+      preLoaderRoute: typeof ApiPublicVolunteerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/contact': {
+      id: '/api/public/contact'
+      path: '/api/public/contact'
+      fullPath: '/api/public/contact'
+      preLoaderRoute: typeof ApiPublicContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/auth/login': {
       id: '/api/public/auth/login'
       path: '/api/public/auth/login'
@@ -390,6 +430,8 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   TransparencyRoute: TransparencyRoute,
   VolunteerRoute: VolunteerRoute,
+  ApiPublicContactRoute: ApiPublicContactRoute,
+  ApiPublicVolunteerRoute: ApiPublicVolunteerRoute,
   ApiPublicAuthLoginRoute: ApiPublicAuthLoginRoute,
 }
 export const routeTree = rootRouteImport
