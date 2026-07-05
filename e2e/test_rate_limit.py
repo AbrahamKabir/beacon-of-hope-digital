@@ -16,9 +16,12 @@ async def try_login(page):
     await page.fill('input[type=email]', BAD_EMAIL)
     await page.fill('input[type=password]', BAD_PASS)
     await page.click('button[type=submit]')
-    # Wait for either the incorrect-credentials message or the block message.
-    await page.wait_for_selector('[role=alert]', timeout=10_000)
-    return (await page.locator('[role=alert]').inner_text()).strip()
+    msg = page.locator('#auth-form-message')
+    await msg.wait_for(state="visible", timeout=15_000)
+    text = (await msg.inner_text()).strip()
+    # Clear the alert so the next iteration waits for a fresh one.
+    await page.fill('input[type=password]', "")
+    return text
 
 
 async def main():
