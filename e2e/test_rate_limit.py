@@ -16,12 +16,10 @@ async def try_login(page):
     await page.fill('input[type=email]', BAD_EMAIL)
     await page.fill('input[type=password]', BAD_PASS)
     await page.click('button[type=submit]')
-    msg = page.locator('#auth-form-message')
+    # Wait for the server response to render a message (success or error styled).
+    msg = page.locator('p:has-text("Incorrect"), p:has-text("Too many"), p:has-text("Try again")').first
     await msg.wait_for(state="visible", timeout=15_000)
-    text = (await msg.inner_text()).strip()
-    # Clear the alert so the next iteration waits for a fresh one.
-    await page.fill('input[type=password]', "")
-    return text
+    return (await msg.inner_text()).strip()
 
 
 async def main():
