@@ -35,9 +35,7 @@ function OurWorkPreviewIndex() {
             <p className="mt-10 text-sm text-muted-foreground">Loading…</p>
           ) : (
             <div className="mt-14 grid gap-8 md:grid-cols-3">
-              {q.data?.map((p) => {
-                const published = (p as unknown as { is_published: boolean }).is_published ?? true;
-                return (
+              {q.data?.map((p) => (
                   <Link
                     key={p.id}
                     to="/admin/preview/our-work/$slug"
