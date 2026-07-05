@@ -27,6 +27,7 @@ const signinPasswordSchema = z
 const searchSchema = z.object({
   redirect: z.string().optional(),
   mode: z.enum(["signin", "signup", "forgot"]).optional(),
+  message: z.string().optional(),
 });
 
 export const Route = createFileRoute("/auth")({
@@ -67,8 +68,10 @@ function AuthPage() {
   const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [message, setMessage] = useState<
-    { type: "success" | "error"; text: string } | null
-  >(null);
+    { type: "success" | "error" | "info"; text: string } | null
+  >(
+    search.message ? { type: "info", text: search.message } : null,
+  );
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
