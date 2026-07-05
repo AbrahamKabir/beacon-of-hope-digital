@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VolunteerRouteImport } from './routes/volunteer'
 import { Route as TransparencyRouteImport } from './routes/transparency'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as OurWorkRouteImport } from './routes/our-work'
 import { Route as OurStoryRouteImport } from './routes/our-story'
@@ -27,6 +28,10 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as ApiPublicVolunteerRouteImport } from './routes/api/public/volunteer'
 import { Route as ApiPublicContactRouteImport } from './routes/api/public/contact'
+import { Route as AuthenticatedAdminVolunteersRouteImport } from './routes/_authenticated/admin.volunteers'
+import { Route as AuthenticatedAdminMediaRouteImport } from './routes/_authenticated/admin.media'
+import { Route as AuthenticatedAdminContactsRouteImport } from './routes/_authenticated/admin.contacts'
+import { Route as ApiPublicMediaSplatRouteImport } from './routes/api/public/media.$'
 import { Route as ApiPublicAuthLoginRouteImport } from './routes/api/public/auth.login'
 
 const VolunteerRoute = VolunteerRouteImport.update({
@@ -37,6 +42,11 @@ const VolunteerRoute = VolunteerRouteImport.update({
 const TransparencyRoute = TransparencyRouteImport.update({
   id: '/transparency',
   path: '/transparency',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -118,6 +128,28 @@ const ApiPublicContactRoute = ApiPublicContactRouteImport.update({
   path: '/api/public/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminVolunteersRoute =
+  AuthenticatedAdminVolunteersRouteImport.update({
+    id: '/volunteers',
+    path: '/volunteers',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminMediaRoute = AuthenticatedAdminMediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminContactsRoute =
+  AuthenticatedAdminContactsRouteImport.update({
+    id: '/contacts',
+    path: '/contacts',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const ApiPublicMediaSplatRoute = ApiPublicMediaSplatRouteImport.update({
+  id: '/api/public/media/$',
+  path: '/api/public/media/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAuthLoginRoute = ApiPublicAuthLoginRouteImport.update({
   id: '/api/public/auth/login',
   path: '/api/public/auth/login',
@@ -133,16 +165,21 @@ export interface FileRoutesByFullPath {
   '/our-story': typeof OurStoryRoute
   '/our-work': typeof OurWorkRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/news/$slug': typeof NewsSlugRoute
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work/': typeof OurWorkIndexRoute
+  '/admin/contacts': typeof AuthenticatedAdminContactsRoute
+  '/admin/media': typeof AuthenticatedAdminMediaRoute
+  '/admin/volunteers': typeof AuthenticatedAdminVolunteersRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
+  '/api/public/media/$': typeof ApiPublicMediaSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -152,15 +189,20 @@ export interface FileRoutesByTo {
   '/news': typeof NewsRouteWithChildren
   '/our-story': typeof OurStoryRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
   '/news/$slug': typeof NewsSlugRoute
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work': typeof OurWorkIndexRoute
+  '/admin/contacts': typeof AuthenticatedAdminContactsRoute
+  '/admin/media': typeof AuthenticatedAdminMediaRoute
+  '/admin/volunteers': typeof AuthenticatedAdminVolunteersRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
+  '/api/public/media/$': typeof ApiPublicMediaSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -173,16 +215,21 @@ export interface FileRoutesById {
   '/our-story': typeof OurStoryRoute
   '/our-work': typeof OurWorkRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/news/$slug': typeof NewsSlugRoute
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work/': typeof OurWorkIndexRoute
+  '/_authenticated/admin/contacts': typeof AuthenticatedAdminContactsRoute
+  '/_authenticated/admin/media': typeof AuthenticatedAdminMediaRoute
+  '/_authenticated/admin/volunteers': typeof AuthenticatedAdminVolunteersRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
+  '/api/public/media/$': typeof ApiPublicMediaSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -195,16 +242,21 @@ export interface FileRouteTypes {
     | '/our-story'
     | '/our-work'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/transparency'
     | '/volunteer'
     | '/admin'
     | '/news/$slug'
     | '/our-work/$slug'
     | '/our-work/'
+    | '/admin/contacts'
+    | '/admin/media'
+    | '/admin/volunteers'
     | '/api/public/contact'
     | '/api/public/volunteer'
     | '/admin/'
     | '/api/public/auth/login'
+    | '/api/public/media/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -214,15 +266,20 @@ export interface FileRouteTypes {
     | '/news'
     | '/our-story'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/transparency'
     | '/volunteer'
     | '/news/$slug'
     | '/our-work/$slug'
     | '/our-work'
+    | '/admin/contacts'
+    | '/admin/media'
+    | '/admin/volunteers'
     | '/api/public/contact'
     | '/api/public/volunteer'
     | '/admin'
     | '/api/public/auth/login'
+    | '/api/public/media/$'
   id:
     | '__root__'
     | '/'
@@ -234,16 +291,21 @@ export interface FileRouteTypes {
     | '/our-story'
     | '/our-work'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/transparency'
     | '/volunteer'
     | '/_authenticated/admin'
     | '/news/$slug'
     | '/our-work/$slug'
     | '/our-work/'
+    | '/_authenticated/admin/contacts'
+    | '/_authenticated/admin/media'
+    | '/_authenticated/admin/volunteers'
     | '/api/public/contact'
     | '/api/public/volunteer'
     | '/_authenticated/admin/'
     | '/api/public/auth/login'
+    | '/api/public/media/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -256,11 +318,13 @@ export interface RootRouteChildren {
   OurStoryRoute: typeof OurStoryRoute
   OurWorkRoute: typeof OurWorkRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TransparencyRoute: typeof TransparencyRoute
   VolunteerRoute: typeof VolunteerRoute
   ApiPublicContactRoute: typeof ApiPublicContactRoute
   ApiPublicVolunteerRoute: typeof ApiPublicVolunteerRoute
   ApiPublicAuthLoginRoute: typeof ApiPublicAuthLoginRoute
+  ApiPublicMediaSplatRoute: typeof ApiPublicMediaSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -277,6 +341,13 @@ declare module '@tanstack/react-router' {
       path: '/transparency'
       fullPath: '/transparency'
       preLoaderRoute: typeof TransparencyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -391,6 +462,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/volunteers': {
+      id: '/_authenticated/admin/volunteers'
+      path: '/volunteers'
+      fullPath: '/admin/volunteers'
+      preLoaderRoute: typeof AuthenticatedAdminVolunteersRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/media': {
+      id: '/_authenticated/admin/media'
+      path: '/media'
+      fullPath: '/admin/media'
+      preLoaderRoute: typeof AuthenticatedAdminMediaRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/contacts': {
+      id: '/_authenticated/admin/contacts'
+      path: '/contacts'
+      fullPath: '/admin/contacts'
+      preLoaderRoute: typeof AuthenticatedAdminContactsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/api/public/media/$': {
+      id: '/api/public/media/$'
+      path: '/api/public/media/$'
+      fullPath: '/api/public/media/$'
+      preLoaderRoute: typeof ApiPublicMediaSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/auth/login': {
       id: '/api/public/auth/login'
       path: '/api/public/auth/login'
@@ -402,10 +501,16 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminContactsRoute: typeof AuthenticatedAdminContactsRoute
+  AuthenticatedAdminMediaRoute: typeof AuthenticatedAdminMediaRoute
+  AuthenticatedAdminVolunteersRoute: typeof AuthenticatedAdminVolunteersRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminContactsRoute: AuthenticatedAdminContactsRoute,
+  AuthenticatedAdminMediaRoute: AuthenticatedAdminMediaRoute,
+  AuthenticatedAdminVolunteersRoute: AuthenticatedAdminVolunteersRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
 
@@ -456,11 +561,13 @@ const rootRouteChildren: RootRouteChildren = {
   OurStoryRoute: OurStoryRoute,
   OurWorkRoute: OurWorkRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TransparencyRoute: TransparencyRoute,
   VolunteerRoute: VolunteerRoute,
   ApiPublicContactRoute: ApiPublicContactRoute,
   ApiPublicVolunteerRoute: ApiPublicVolunteerRoute,
   ApiPublicAuthLoginRoute: ApiPublicAuthLoginRoute,
+  ApiPublicMediaSplatRoute: ApiPublicMediaSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
