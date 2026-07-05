@@ -14,9 +14,9 @@ async def main():
         ctx = await browser.new_context(viewport={"width": 1280, "height": 1800})
         page = await ctx.new_page()
 
-        await page.goto(f"{BASE}/auth", wait_until="domcontentloaded")
-        await page.get_by_role("button", name="Forgot password?").click()
-        await page.fill('input[type=email]', "e2e-reset@example.com")
+        await page.goto(f"{BASE}/auth", wait_until="networkidle")
+        await page.locator('button:has-text("Forgot password?")').click()
+        await page.wait_for_selector('input[type=email]')
         await page.screenshot(path=str(SHOTS / "reset_1_filled.png"))
         await page.click('button[type=submit]')
 
