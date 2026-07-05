@@ -87,7 +87,7 @@ export const Route = createFileRoute("/api/public/auth/login")({
         const failures = Number(failuresData ?? 0);
         if (failures >= MAX_FAILURES) {
           const retryAfterSec = WINDOW_MINUTES * 60;
-          logEvent("login_blocked", null, { failures, retry_after_sec: retryAfterSec });
+          await logEvent("login_blocked", null, { failures, retry_after_sec: retryAfterSec });
           return json(
             {
               error:
