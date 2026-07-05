@@ -126,14 +126,19 @@ function AuthPage() {
           error?: string;
           access_token?: string;
           refresh_token?: string;
+          retry_after_sec?: number;
         };
-        if (!res.ok) {
+        if (res.status === 429) {
+          const retryHeader = res.headers.get("retry-after");
+          const secs = Number(payload.retry_after_sec ?? retryHeader ?? 0);
+          const mins = secs > 0 ? Math.ceil(secs / 60) : 15;
           throw new Error(
-            payload.error ??
-              (res.status === 429
-                ? "Too many attempts. Please wait 15 minutes."
-                : "Sign-in failed."),
+            (payload.error ?? "Too many attempts.") +
+              ` Try again in about ${mins} minute${mins === 1 ? "" : "s"}.`,
           );
+        }
+        if (!res.ok) {
+          throw new Error(payload.error ?? "Sign-in failed.");
         }
         if (!payload.access_token || !payload.refresh_token) {
           throw new Error("Sign-in failed.");
@@ -143,7 +148,7 @@ function AuthPage() {
           refresh_token: payload.refresh_token,
         });
         if (error) throw error;
-        navigate({ to: search.redirect ?? "/", replace: true });
+        navigate({ to: search.redirect ?? "/admin", replace: true });
       } else if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
           email: email.trim(),
