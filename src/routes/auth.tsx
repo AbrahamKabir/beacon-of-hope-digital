@@ -136,6 +136,20 @@ function AuthPage() {
               </div>
             </label>
 
+            {message ? (
+              <p
+                role="status"
+                className={`rounded-2xl px-4 py-2.5 text-sm ${
+                  message.type === "error"
+                    ? "bg-destructive/10 text-destructive"
+                    : "bg-primary/10 text-primary"
+                }`}
+              >
+                {message.text}
+              </p>
+            ) : null}
+
+
             <button
               type="submit"
               disabled={busy}
