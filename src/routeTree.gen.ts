@@ -44,6 +44,7 @@ import { Route as AuthenticatedAdminContentMetricsRouteImport } from './routes/_
 import { Route as AuthenticatedAdminContentHeroRouteImport } from './routes/_authenticated/admin.content.hero'
 import { Route as AuthenticatedAdminContentFounderRouteImport } from './routes/_authenticated/admin.content.founder'
 import { Route as AuthenticatedAdminPreviewOurWorkIndexRouteImport } from './routes/_authenticated/admin.preview.our-work.index'
+import { Route as AuthenticatedAdminPreviewOurWorkSlugRouteImport } from './routes/_authenticated/admin.preview.our-work.$slug'
 
 const VolunteerRoute = VolunteerRouteImport.update({
   id: '/volunteer',
@@ -232,6 +233,12 @@ const AuthenticatedAdminPreviewOurWorkIndexRoute =
     path: '/our-work/',
     getParentRoute: () => AuthenticatedAdminPreviewRoute,
   } as any)
+const AuthenticatedAdminPreviewOurWorkSlugRoute =
+  AuthenticatedAdminPreviewOurWorkSlugRouteImport.update({
+    id: '/our-work/$slug',
+    path: '/our-work/$slug',
+    getParentRoute: () => AuthenticatedAdminPreviewRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -267,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/admin/content/': typeof AuthenticatedAdminContentIndexRoute
   '/admin/preview/': typeof AuthenticatedAdminPreviewIndexRoute
+  '/admin/preview/our-work/$slug': typeof AuthenticatedAdminPreviewOurWorkSlugRoute
   '/admin/preview/our-work/': typeof AuthenticatedAdminPreviewOurWorkIndexRoute
 }
 export interface FileRoutesByTo {
@@ -299,6 +307,7 @@ export interface FileRoutesByTo {
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/admin/content': typeof AuthenticatedAdminContentIndexRoute
   '/admin/preview': typeof AuthenticatedAdminPreviewIndexRoute
+  '/admin/preview/our-work/$slug': typeof AuthenticatedAdminPreviewOurWorkSlugRoute
   '/admin/preview/our-work': typeof AuthenticatedAdminPreviewOurWorkIndexRoute
 }
 export interface FileRoutesById {
@@ -337,6 +346,7 @@ export interface FileRoutesById {
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/_authenticated/admin/content/': typeof AuthenticatedAdminContentIndexRoute
   '/_authenticated/admin/preview/': typeof AuthenticatedAdminPreviewIndexRoute
+  '/_authenticated/admin/preview/our-work/$slug': typeof AuthenticatedAdminPreviewOurWorkSlugRoute
   '/_authenticated/admin/preview/our-work/': typeof AuthenticatedAdminPreviewOurWorkIndexRoute
 }
 export interface FileRouteTypes {
@@ -375,6 +385,7 @@ export interface FileRouteTypes {
     | '/api/public/media/$'
     | '/admin/content/'
     | '/admin/preview/'
+    | '/admin/preview/our-work/$slug'
     | '/admin/preview/our-work/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -407,6 +418,7 @@ export interface FileRouteTypes {
     | '/api/public/media/$'
     | '/admin/content'
     | '/admin/preview'
+    | '/admin/preview/our-work/$slug'
     | '/admin/preview/our-work'
   id:
     | '__root__'
@@ -444,6 +456,7 @@ export interface FileRouteTypes {
     | '/api/public/media/$'
     | '/_authenticated/admin/content/'
     | '/_authenticated/admin/preview/'
+    | '/_authenticated/admin/preview/our-work/$slug'
     | '/_authenticated/admin/preview/our-work/'
   fileRoutesById: FileRoutesById
 }
@@ -713,6 +726,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPreviewOurWorkIndexRouteImport
       parentRoute: typeof AuthenticatedAdminPreviewRoute
     }
+    '/_authenticated/admin/preview/our-work/$slug': {
+      id: '/_authenticated/admin/preview/our-work/$slug'
+      path: '/our-work/$slug'
+      fullPath: '/admin/preview/our-work/$slug'
+      preLoaderRoute: typeof AuthenticatedAdminPreviewOurWorkSlugRouteImport
+      parentRoute: typeof AuthenticatedAdminPreviewRoute
+    }
   }
 }
 
@@ -748,12 +768,15 @@ const AuthenticatedAdminContentRouteWithChildren =
 
 interface AuthenticatedAdminPreviewRouteChildren {
   AuthenticatedAdminPreviewIndexRoute: typeof AuthenticatedAdminPreviewIndexRoute
+  AuthenticatedAdminPreviewOurWorkSlugRoute: typeof AuthenticatedAdminPreviewOurWorkSlugRoute
   AuthenticatedAdminPreviewOurWorkIndexRoute: typeof AuthenticatedAdminPreviewOurWorkIndexRoute
 }
 
 const AuthenticatedAdminPreviewRouteChildren: AuthenticatedAdminPreviewRouteChildren =
   {
     AuthenticatedAdminPreviewIndexRoute: AuthenticatedAdminPreviewIndexRoute,
+    AuthenticatedAdminPreviewOurWorkSlugRoute:
+      AuthenticatedAdminPreviewOurWorkSlugRoute,
     AuthenticatedAdminPreviewOurWorkIndexRoute:
       AuthenticatedAdminPreviewOurWorkIndexRoute,
   }
