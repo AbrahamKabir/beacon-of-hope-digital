@@ -1,22 +1,26 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Save, Trash2, ChevronDown, ChevronRight } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Plus, Save, Trash2, ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { MediaUrlField } from "@/components/admin/MediaPicker";
-import { Field, TextInput, TextArea, Toggle, PrimaryButton, DestructiveButton, GhostButton, StatusLine } from "@/components/admin/CmsForm";
+import {
+  Field,
+  TextInput,
+  TextArea,
+  PrimaryButton,
+  DestructiveButton,
+  GhostButton,
+} from "@/components/admin/CmsForm";
+import { PublishConfirm } from "@/components/admin/PublishConfirm";
+import { StatusBadge } from "@/components/admin/StatusBadge";
+import { newsSchema, type NewsInput } from "@/lib/cms-schemas";
+import { useZodDraft } from "@/lib/use-zod-draft";
 
-interface NewsPost {
+interface NewsPost extends NewsInput {
   id: string;
-  slug: string;
-  title: string;
-  excerpt: string | null;
-  body: string | null;
-  cover_url: string | null;
-  cover_alt: string | null;
-  category: string | null;
-  published_at: string;
-  is_published: boolean;
 }
 
 export const Route = createFileRoute("/_authenticated/admin/content/news")({
@@ -34,7 +38,6 @@ function slugify(s: string) {
 
 function NewsEditor() {
   const qc = useQueryClient();
-  const [status, setStatus] = useState<{ tone: "info" | "success" | "error"; msg: string } | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
 
   const q = useQuery({
@@ -51,7 +54,8 @@ function NewsEditor() {
 
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["admin", "news"] });
-    qc.invalidateQueries({ queryKey: ["news"] });
+    qc.invalidateQueries({ queryKey: ["news-posts"] });
+    qc.invalidateQueries({ queryKey: ["preview", "news"] });
   };
 
   const add = useMutation({
@@ -59,57 +63,65 @@ function NewsEditor() {
       const slug = `draft-${Date.now().toString(36)}`;
       const { data, error } = await supabase
         .from("news_posts")
-        .insert({
-          slug,
-          title: "Untitled draft",
-          is_published: false,
-        })
+        .insert({ slug, title: "Untitled draft", is_published: false })
         .select()
         .single();
       if (error) throw error;
       return data as NewsPost;
     },
     onSuccess: (p) => {
-      setStatus({ tone: "success", msg: "Draft created." });
+      toast.success("Draft created");
       setOpenId(p.id);
       invalidate();
     },
-    onError: (e: Error) => setStatus({ tone: "error", msg: e.message }),
+    onError: (e: Error) => toast.error(e.message),
   });
 
   return (
     <section aria-labelledby="news-title">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 id="news-title" className="font-editorial text-2xl">News posts</h1>
+          <p className="text-[11px] uppercase tracking-[0.24em] text-primary/70">News</p>
+          <h1 id="news-title" className="mt-1 font-editorial text-3xl">News posts</h1>
           <p className="text-sm text-muted-foreground">Announcements and stories on /news.</p>
         </div>
-        <PrimaryButton onClick={() => add.mutate()} disabled={add.isPending}>
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" /> New post
-        </PrimaryButton>
-      </header>
-      {status && (
-        <div className="mt-3">
-          <StatusLine tone={status.tone}>{status.msg}</StatusLine>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/admin/preview/news"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          >
+            <ExternalLink className="h-3 w-3" /> Preview
+          </Link>
+          <motion.div whileTap={{ scale: 0.96 }}>
+            <PrimaryButton onClick={() => add.mutate()} disabled={add.isPending}>
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> New post
+            </PrimaryButton>
+          </motion.div>
         </div>
+      </header>
+
+      {q.isLoading ? (
+        <p className="mt-8 text-sm text-muted-foreground">Loading…</p>
+      ) : (
+        <ul className="mt-6 space-y-3">
+          <AnimatePresence initial={false}>
+            {q.data?.map((p) => (
+              <NewsRow
+                key={p.id}
+                post={p}
+                open={openId === p.id}
+                onToggle={() => setOpenId(openId === p.id ? null : p.id)}
+                onChange={invalidate}
+              />
+            ))}
+          </AnimatePresence>
+          {q.data?.length === 0 && (
+            <li className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
+              No posts yet — create your first draft above.
+            </li>
+          )}
+        </ul>
       )}
-      <ul className="mt-6 space-y-3">
-        {q.data?.map((p) => (
-          <NewsRow
-            key={p.id}
-            post={p}
-            open={openId === p.id}
-            onToggle={() => setOpenId(openId === p.id ? null : p.id)}
-            onChange={invalidate}
-            onStatus={setStatus}
-          />
-        ))}
-        {q.data?.length === 0 && (
-          <li className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
-            No posts yet — create your first draft above.
-          </li>
-        )}
-      </ul>
     </section>
   );
 }
@@ -119,61 +131,79 @@ function NewsRow({
   open,
   onToggle,
   onChange,
-  onStatus,
 }: {
   post: NewsPost;
   open: boolean;
   onToggle: () => void;
   onChange: () => void;
-  onStatus: (s: { tone: "info" | "success" | "error"; msg: string }) => void;
 }) {
-  const [draft, setDraft] = useState<NewsPost>(post);
+  const { draft, set, setDraft, errors, dirty, validateNow, reset } = useZodDraft<NewsInput>(
+    {
+      title: post.title,
+      slug: post.slug,
+      excerpt: post.excerpt,
+      body: post.body,
+      cover_url: post.cover_url,
+      cover_alt: post.cover_alt,
+      category: post.category,
+      published_at: post.published_at,
+      is_published: post.is_published,
+    },
+    newsSchema,
+  );
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
+    const parsed = validateNow();
+    if (!parsed) {
+      toast.error("Please fix the highlighted fields");
+      return;
+    }
     setSaving(true);
-    const { error } = await supabase
-      .from("news_posts")
-      .update({
-        slug: draft.slug,
-        title: draft.title,
-        excerpt: draft.excerpt,
-        body: draft.body,
-        cover_url: draft.cover_url,
-        cover_alt: draft.cover_alt,
-        category: draft.category,
-        published_at: draft.published_at,
-        is_published: draft.is_published,
-      })
-      .eq("id", post.id);
+    const { error } = await supabase.from("news_posts").update(parsed).eq("id", post.id);
     setSaving(false);
-    if (error) onStatus({ tone: "error", msg: error.message });
+    if (error) toast.error(error.message);
     else {
-      onStatus({ tone: "success", msg: `Saved "${draft.title}".` });
+      toast.success(`Saved “${parsed.title}”`);
+      reset(parsed);
       onChange();
     }
+  };
+
+  const flipPublish = async (next: boolean) => {
+    const { error } = await supabase.from("news_posts").update({ is_published: next }).eq("id", post.id);
+    if (error) throw error;
+    toast.success(next ? "Post published" : "Post unpublished");
+    onChange();
   };
 
   const remove = async () => {
     if (!confirm(`Delete post "${post.title}"?`)) return;
     const { error } = await supabase.from("news_posts").delete().eq("id", post.id);
-    if (error) onStatus({ tone: "error", msg: error.message });
+    if (error) toast.error(error.message);
     else {
-      onStatus({ tone: "success", msg: "Post deleted." });
+      toast.success("Post deleted");
       onChange();
     }
   };
 
   return (
-    <li className="rounded-2xl border border-border/60 bg-canvas shadow-clay-sm">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        aria-controls={`news-${post.id}-panel`}
-        className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl"
-      >
-        <div className="flex items-center gap-3">
+    <motion.li
+      layout
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      transition={{ type: "spring", stiffness: 340, damping: 28 }}
+      className="overflow-hidden rounded-2xl border border-border/60 bg-canvas shadow-clay-sm"
+    >
+      <div className="flex w-full items-center justify-between gap-3 px-5 py-3">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={`news-${post.id}-panel`}
+          className="flex flex-1 items-center gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
+        >
           {open ? <ChevronDown className="h-4 w-4" aria-hidden="true" /> : <ChevronRight className="h-4 w-4" aria-hidden="true" />}
           <div>
             <p className="font-editorial text-lg">{post.title}</p>
@@ -182,98 +212,122 @@ function NewsRow({
               {post.category ? ` · ${post.category}` : ""}
             </p>
           </div>
-        </div>
-        <span
-          className={`rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wider ${
-            post.is_published ? "bg-emerald-500/10 text-emerald-700" : "bg-muted text-muted-foreground"
-          }`}
-        >
-          {post.is_published ? "Published" : "Draft"}
-        </span>
-      </button>
-      {open && (
-        <div id={`news-${post.id}-panel`} className="border-t border-border/40 p-5">
-          <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Title">
-              <TextInput
-                value={draft.title}
-                onChange={(e) =>
-                  setDraft((d) => ({
-                    ...d,
-                    title: e.target.value,
-                    slug: d.slug.startsWith("draft-") ? slugify(e.target.value) : d.slug,
-                  }))
-                }
-              />
-            </Field>
-            <Field label="Slug (URL)">
-              <TextInput value={draft.slug} onChange={(e) => setDraft({ ...draft, slug: slugify(e.target.value) })} />
-            </Field>
-            <Field label="Category">
-              <TextInput
-                value={draft.category ?? ""}
-                onChange={(e) => setDraft({ ...draft, category: e.target.value || null })}
-              />
-            </Field>
-            <Field label="Publish date">
-              <TextInput
-                type="datetime-local"
-                value={draft.published_at.slice(0, 16)}
-                onChange={(e) => setDraft({ ...draft, published_at: new Date(e.target.value).toISOString() })}
-              />
-            </Field>
-            <div className="md:col-span-2">
-              <MediaUrlField
-                label="Cover image URL"
-                value={draft.cover_url ?? ""}
-                onChange={(url) => setDraft({ ...draft, cover_url: url })}
-              />
-            </div>
-            <Field label="Cover alt text">
-              <TextInput
-                value={draft.cover_alt ?? ""}
-                onChange={(e) => setDraft({ ...draft, cover_alt: e.target.value || null })}
-              />
-            </Field>
-            <div className="md:col-span-2">
-              <Field label="Excerpt">
-                <TextArea
-                  rows={2}
-                  value={draft.excerpt ?? ""}
-                  onChange={(e) => setDraft({ ...draft, excerpt: e.target.value || null })}
+        </button>
+        <PublishConfirm published={post.is_published} onConfirm={flipPublish} itemLabel={`post “${post.title}”`} />
+      </div>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={`news-${post.id}-panel`}
+            key="panel"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 32 }}
+            className="border-t border-border/40"
+          >
+            <div className="grid gap-4 p-5 md:grid-cols-2">
+              <Field label="Title" error={errors.title}>
+                <TextInput
+                  value={draft.title}
+                  invalid={!!errors.title}
+                  onChange={(e) =>
+                    setDraft((d) => ({
+                      ...d,
+                      title: e.target.value,
+                      slug: d.slug.startsWith("draft-") ? slugify(e.target.value) : d.slug,
+                    }))
+                  }
                 />
               </Field>
-            </div>
-            <div className="md:col-span-2">
-              <Field label="Body (markdown)">
-                <TextArea
-                  rows={12}
-                  value={draft.body ?? ""}
-                  onChange={(e) => setDraft({ ...draft, body: e.target.value || null })}
+              <Field label="Slug (URL)" error={errors.slug}>
+                <TextInput
+                  value={draft.slug}
+                  invalid={!!errors.slug}
+                  onChange={(e) => set("slug", slugify(e.target.value))}
                 />
               </Field>
+              <Field label="Category" error={errors.category}>
+                <TextInput
+                  value={draft.category ?? ""}
+                  invalid={!!errors.category}
+                  onChange={(e) => set("category", e.target.value || null)}
+                />
+              </Field>
+              <Field label="Publish date" error={errors.published_at}>
+                <TextInput
+                  type="datetime-local"
+                  value={draft.published_at.slice(0, 16)}
+                  invalid={!!errors.published_at}
+                  onChange={(e) => set("published_at", new Date(e.target.value).toISOString())}
+                />
+              </Field>
+              <div className="md:col-span-2">
+                <Field label="Cover image URL" error={errors.cover_url}>
+                  <MediaUrlField
+                    label="Cover image URL"
+                    value={draft.cover_url ?? ""}
+                    onChange={(url) => set("cover_url", url || null)}
+                  />
+                </Field>
+              </div>
+              <Field label="Cover alt text" error={errors.cover_alt}>
+                <TextInput
+                  value={draft.cover_alt ?? ""}
+                  invalid={!!errors.cover_alt}
+                  onChange={(e) => set("cover_alt", e.target.value || null)}
+                />
+              </Field>
+              <div className="md:col-span-2">
+                <Field label="Excerpt" error={errors.excerpt}>
+                  <TextArea
+                    rows={2}
+                    value={draft.excerpt ?? ""}
+                    invalid={!!errors.excerpt}
+                    onChange={(e) => set("excerpt", e.target.value || null)}
+                  />
+                </Field>
+              </div>
+              <div className="md:col-span-2">
+                <Field label="Body (markdown)" error={errors.body}>
+                  <TextArea
+                    rows={12}
+                    value={draft.body ?? ""}
+                    invalid={!!errors.body}
+                    onChange={(e) => set("body", e.target.value || null)}
+                  />
+                </Field>
+              </div>
             </div>
-            <div className="md:col-span-2">
-              <Toggle
-                checked={draft.is_published}
-                onChange={(v) => setDraft({ ...draft, is_published: v })}
-                label={draft.is_published ? "Published" : "Draft"}
-              />
+            <div className="flex items-center justify-between gap-3 border-t border-border/40 bg-alabaster/40 px-5 py-3">
+              <DestructiveButton onClick={remove}>
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Delete
+              </DestructiveButton>
+              <div className="flex items-center gap-3">
+                <StatusBadge published={post.is_published} />
+                <AnimatePresence>
+                  {dirty && (
+                    <motion.span
+                      initial={{ opacity: 0, x: 6 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="text-[11px] uppercase tracking-wider text-muted-foreground"
+                    >
+                      Unsaved changes
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+                <GhostButton onClick={() => reset()}>Reset</GhostButton>
+                <motion.div whileTap={{ scale: 0.97 }}>
+                  <PrimaryButton onClick={save} disabled={!dirty || saving}>
+                    <Save className="h-3.5 w-3.5" aria-hidden="true" /> {saving ? "Saving…" : "Save"}
+                  </PrimaryButton>
+                </motion.div>
+              </div>
             </div>
-          </div>
-          <div className="mt-5 flex items-center justify-between">
-            <DestructiveButton onClick={remove}>
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Delete
-            </DestructiveButton>
-            <div className="flex items-center gap-2">
-              <GhostButton onClick={() => setDraft(post)}>Reset</GhostButton>
-              <PrimaryButton onClick={save} disabled={saving}>
-                <Save className="h-3.5 w-3.5" aria-hidden="true" /> {saving ? "Saving…" : "Save"}
-              </PrimaryButton>
-            </div>
-          </div>
-        </div>
-      )}
-    </li>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.li>
   );
 }
