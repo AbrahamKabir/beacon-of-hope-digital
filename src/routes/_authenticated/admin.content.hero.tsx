@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AnimatePresence, motion, Reorder } from "motion/react";
-import { Plus, Trash2, ArrowUp, ArrowDown, Save, GripVertical } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Plus, Trash2, ArrowUp, ArrowDown, Save } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { MediaUrlField } from "@/components/admin/MediaPicker";
