@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Container } from "@/components/common/Container";
 import { LayoutDashboard, FileText, Users, Newspaper, Mail, HandHeart, Image as ImageIcon } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/admin")({
+export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({
     meta: [
       { title: "Editor dashboard — Abdul Ali Shebashram" },

@@ -23,7 +23,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as OurWorkIndexRouteImport } from './routes/our-work.index'
 import { Route as OurWorkSlugRouteImport } from './routes/our-work.$slug'
 import { Route as NewsSlugRouteImport } from './routes/news.$slug'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as ApiPublicVolunteerRouteImport } from './routes/api/public/volunteer'
 import { Route as ApiPublicContactRouteImport } from './routes/api/public/contact'
 import { Route as ApiPublicAuthLoginRouteImport } from './routes/api/public/auth.login'
@@ -97,9 +97,9 @@ const NewsSlugRoute = NewsSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => NewsRoute,
 } as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApiPublicVolunteerRoute = ApiPublicVolunteerRouteImport.update({
@@ -129,12 +129,12 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
-  '/admin': typeof AuthenticatedAdminRoute
   '/news/$slug': typeof NewsSlugRoute
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work/': typeof OurWorkIndexRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
 }
 export interface FileRoutesByTo {
@@ -147,12 +147,12 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
-  '/admin': typeof AuthenticatedAdminRoute
   '/news/$slug': typeof NewsSlugRoute
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work': typeof OurWorkIndexRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
 }
 export interface FileRoutesById {
@@ -168,12 +168,12 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/news/$slug': typeof NewsSlugRoute
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work/': typeof OurWorkIndexRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
 }
 export interface FileRouteTypes {
@@ -189,12 +189,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/transparency'
     | '/volunteer'
-    | '/admin'
     | '/news/$slug'
     | '/our-work/$slug'
     | '/our-work/'
     | '/api/public/contact'
     | '/api/public/volunteer'
+    | '/admin/'
     | '/api/public/auth/login'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -207,12 +207,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/transparency'
     | '/volunteer'
-    | '/admin'
     | '/news/$slug'
     | '/our-work/$slug'
     | '/our-work'
     | '/api/public/contact'
     | '/api/public/volunteer'
+    | '/admin'
     | '/api/public/auth/login'
   id:
     | '__root__'
@@ -227,12 +227,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/transparency'
     | '/volunteer'
-    | '/_authenticated/admin'
     | '/news/$slug'
     | '/our-work/$slug'
     | '/our-work/'
     | '/api/public/contact'
     | '/api/public/volunteer'
+    | '/_authenticated/admin/'
     | '/api/public/auth/login'
   fileRoutesById: FileRoutesById
 }
@@ -353,11 +353,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewsSlugRouteImport
       parentRoute: typeof NewsRoute
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
       path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/volunteer': {
@@ -385,11 +385,11 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
