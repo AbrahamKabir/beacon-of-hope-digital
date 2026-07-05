@@ -56,7 +56,7 @@ export function SiteHeader() {
         </Link>
 
         <div className="hidden lg:flex items-center gap-1">
-          <NavigationMenu viewport={false}>
+          <NavigationMenu>
             <NavigationMenuList className="gap-0.5">
               <NavItem to="/our-story">{t("nav.ourStory")}</NavItem>
 

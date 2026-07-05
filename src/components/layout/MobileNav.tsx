@@ -65,9 +65,10 @@ export function MobileNav({ open, onOpenChange }: Props) {
         </nav>
         <div className="mt-auto flex flex-col gap-3 border-t border-border/50 p-4">
           <LanguageToggle />
-          <CtaLink to="/donate" variant="donate" onClick={close}>
+          <CtaLink to="/donate" variant="donate">
             {t("nav.donate")}
           </CtaLink>
+
         </div>
       </SheetContent>
     </Sheet>
