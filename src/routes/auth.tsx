@@ -304,11 +304,15 @@ function AuthPage() {
 
             {message ? (
               <p
+                id="auth-form-message"
                 role={message.type === "error" ? "alert" : "status"}
+                aria-live={message.type === "error" ? "assertive" : "polite"}
                 className={`rounded-2xl px-4 py-2.5 text-sm ${
                   message.type === "error"
                     ? "bg-destructive/10 text-destructive"
-                    : "bg-primary/10 text-primary"
+                    : message.type === "info"
+                      ? "bg-muted text-foreground/80"
+                      : "bg-primary/10 text-primary"
                 }`}
               >
                 {message.text}
@@ -318,16 +322,20 @@ function AuthPage() {
             <button
               type="submit"
               disabled={busy}
-              className="group mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-editorial transition hover:bg-primary/90 disabled:opacity-60"
+              aria-busy={busy}
+              aria-describedby={message ? "auth-form-message" : undefined}
+              className="group mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-editorial transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>Please wait…</span>
+                </>
               ) : (
                 <>
                   {label}
-                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden="true" />
                 </>
-              )}
             </button>
           </form>
 
