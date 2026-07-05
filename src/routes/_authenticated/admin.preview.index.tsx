@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { getHomeContentPreview } from "@/lib/home-content-preview.functions";
+import { previewHomeQueryOptions } from "@/lib/content-preview.queries";
 import { KenBurnsHero } from "@/components/home/KenBurnsHero";
 import { ProverbSection } from "@/components/home/ProverbSection";
 import { FutureVisionSection } from "@/components/home/FutureVisionSection";
@@ -15,12 +14,7 @@ export const Route = createFileRoute("/_authenticated/admin/preview/")({
 });
 
 function PreviewIndex() {
-  const fetchPreview = useServerFn(getHomeContentPreview);
-  const q = useQuery({
-    queryKey: ["home-content-preview"],
-    queryFn: () => fetchPreview(),
-    staleTime: 0,
-  });
+  const q = useQuery(previewHomeQueryOptions);
 
   return (
     <div className="min-h-screen">

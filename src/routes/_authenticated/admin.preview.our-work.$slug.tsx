@@ -1,12 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { Container } from "@/components/common/Container";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { PreviewBar } from "@/components/admin/PreviewBar";
-import { getProgramBySlugPreview } from "@/lib/content-preview.functions";
+import { previewProgramBySlugQueryOptions } from "@/lib/content-preview.queries";
 
 export const Route = createFileRoute("/_authenticated/admin/preview/our-work/$slug")({
   component: ProgramPreview,
@@ -23,12 +22,7 @@ export const Route = createFileRoute("/_authenticated/admin/preview/our-work/$sl
 
 function ProgramPreview() {
   const { slug } = Route.useParams();
-  const fetchProgram = useServerFn(getProgramBySlugPreview);
-  const q = useQuery({
-    queryKey: ["preview", "program", slug],
-    queryFn: () => fetchProgram({ data: { slug } }),
-    staleTime: 0,
-  });
+  const q = useQuery(previewProgramBySlugQueryOptions(slug));
 
   if (q.isSuccess && !q.data) throw notFound();
   const program = q.data;

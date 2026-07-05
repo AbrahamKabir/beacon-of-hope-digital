@@ -1,11 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft } from "lucide-react";
 import { Container } from "@/components/common/Container";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { PreviewBar } from "@/components/admin/PreviewBar";
-import { getNewsPostsPreview } from "@/lib/content-preview.functions";
+import { previewNewsQueryOptions } from "@/lib/content-preview.queries";
 
 export const Route = createFileRoute("/_authenticated/admin/preview/news/$slug")({
   component: NewsDetailPreview,
@@ -21,12 +20,7 @@ export const Route = createFileRoute("/_authenticated/admin/preview/news/$slug")
 
 function NewsDetailPreview() {
   const { slug } = Route.useParams();
-  const fetchNews = useServerFn(getNewsPostsPreview);
-  const q = useQuery({
-    queryKey: ["preview", "news"],
-    queryFn: () => fetchNews(),
-    staleTime: 0,
-  });
+  const q = useQuery(previewNewsQueryOptions);
 
   const post = q.data?.find((p) => p.slug === slug);
   if (q.isSuccess && !post) throw notFound();

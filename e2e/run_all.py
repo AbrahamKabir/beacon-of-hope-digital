@@ -9,8 +9,10 @@ TESTS = [
     "test_rate_limit.py",
     "test_sitemap_robots.py",
     "test_media_proxy.py",
+    "test_media_stability.py",
     "test_cms_public_sync.py",
     "test_cms_content_previews.py",
+    "test_perf_budget.py",
 ]
 
 failed = []

@@ -1,24 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/common/Container";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { PreviewBar } from "@/components/admin/PreviewBar";
-import { getProgramsPreview } from "@/lib/content-preview.functions";
+import { previewProgramsQueryOptions } from "@/lib/content-preview.queries";
 
 export const Route = createFileRoute("/_authenticated/admin/preview/our-work/")({
   component: OurWorkPreviewIndex,
 });
 
 function OurWorkPreviewIndex() {
-  const fetchPrograms = useServerFn(getProgramsPreview);
-  const q = useQuery({
-    queryKey: ["preview", "programs"],
-    queryFn: () => fetchPrograms(),
-    staleTime: 0,
-  });
+  const q = useQuery(previewProgramsQueryOptions);
 
   return (
     <div className="min-h-screen">
