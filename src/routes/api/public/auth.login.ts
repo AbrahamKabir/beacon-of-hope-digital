@@ -116,7 +116,7 @@ export const Route = createFileRoute("/api/public/auth/login")({
         } else {
           await supabaseAdmin.from("login_attempts").insert({ ip_address: ip, email, success });
         }
-        logEvent(success ? "login_success" : "login_failure", data.user?.id ?? null);
+        await logEvent(success ? "login_success" : "login_failure", data.user?.id ?? null);
 
         if (error || !data.session) {
           return json({ error: "Incorrect email or password." }, 401);
