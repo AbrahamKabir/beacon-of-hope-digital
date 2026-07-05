@@ -19,6 +19,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as OurWorkIndexRouteImport } from './routes/our-work.index'
 import { Route as OurWorkSlugRouteImport } from './routes/our-work.$slug'
+import { Route as NewsSlugRouteImport } from './routes/news.$slug'
 
 const VolunteerRoute = VolunteerRouteImport.update({
   id: '/volunteer',
@@ -70,16 +71,22 @@ const OurWorkSlugRoute = OurWorkSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => OurWorkRoute,
 } as any)
+const NewsSlugRoute = NewsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => NewsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
-  '/news': typeof NewsRoute
+  '/news': typeof NewsRouteWithChildren
   '/our-story': typeof OurStoryRoute
   '/our-work': typeof OurWorkRouteWithChildren
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
+  '/news/$slug': typeof NewsSlugRoute
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work/': typeof OurWorkIndexRoute
 }
@@ -87,10 +94,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
-  '/news': typeof NewsRoute
+  '/news': typeof NewsRouteWithChildren
   '/our-story': typeof OurStoryRoute
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
+  '/news/$slug': typeof NewsSlugRoute
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work': typeof OurWorkIndexRoute
 }
@@ -99,11 +107,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
-  '/news': typeof NewsRoute
+  '/news': typeof NewsRouteWithChildren
   '/our-story': typeof OurStoryRoute
   '/our-work': typeof OurWorkRouteWithChildren
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
+  '/news/$slug': typeof NewsSlugRoute
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work/': typeof OurWorkIndexRoute
 }
@@ -118,6 +127,7 @@ export interface FileRouteTypes {
     | '/our-work'
     | '/transparency'
     | '/volunteer'
+    | '/news/$slug'
     | '/our-work/$slug'
     | '/our-work/'
   fileRoutesByTo: FileRoutesByTo
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/our-story'
     | '/transparency'
     | '/volunteer'
+    | '/news/$slug'
     | '/our-work/$slug'
     | '/our-work'
   id:
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/our-work'
     | '/transparency'
     | '/volunteer'
+    | '/news/$slug'
     | '/our-work/$slug'
     | '/our-work/'
   fileRoutesById: FileRoutesById
@@ -149,7 +161,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ContactRoute: typeof ContactRoute
   DonateRoute: typeof DonateRoute
-  NewsRoute: typeof NewsRoute
+  NewsRoute: typeof NewsRouteWithChildren
   OurStoryRoute: typeof OurStoryRoute
   OurWorkRoute: typeof OurWorkRouteWithChildren
   TransparencyRoute: typeof TransparencyRoute
@@ -228,8 +240,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OurWorkSlugRouteImport
       parentRoute: typeof OurWorkRoute
     }
+    '/news/$slug': {
+      id: '/news/$slug'
+      path: '/$slug'
+      fullPath: '/news/$slug'
+      preLoaderRoute: typeof NewsSlugRouteImport
+      parentRoute: typeof NewsRoute
+    }
   }
 }
+
+interface NewsRouteChildren {
+  NewsSlugRoute: typeof NewsSlugRoute
+}
+
+const NewsRouteChildren: NewsRouteChildren = {
+  NewsSlugRoute: NewsSlugRoute,
+}
+
+const NewsRouteWithChildren = NewsRoute._addFileChildren(NewsRouteChildren)
 
 interface OurWorkRouteChildren {
   OurWorkSlugRoute: typeof OurWorkSlugRoute
@@ -248,7 +277,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ContactRoute: ContactRoute,
   DonateRoute: DonateRoute,
-  NewsRoute: NewsRoute,
+  NewsRoute: NewsRouteWithChildren,
   OurStoryRoute: OurStoryRoute,
   OurWorkRoute: OurWorkRouteWithChildren,
   TransparencyRoute: TransparencyRoute,
