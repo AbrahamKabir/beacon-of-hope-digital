@@ -1,44 +1,64 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Container } from "@/components/common/Container";
-import { SectionHeading } from "@/components/common/SectionHeading";
-import { CtaLink } from "@/components/common/CtaButton";
-import { useTranslation } from "@/i18n/LanguageProvider";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Suspense } from "react";
+import { homeContentQueryOptions } from "@/lib/home-content.queries";
+import { KenBurnsHero } from "@/components/home/KenBurnsHero";
+import { ProverbSection } from "@/components/home/ProverbSection";
+import { FutureVisionSection } from "@/components/home/FutureVisionSection";
+import { VideoStorySection } from "@/components/home/VideoStorySection";
+import { ImpactMetricsSection } from "@/components/home/ImpactMetricsSection";
+import { FounderSpotlight } from "@/components/home/FounderSpotlight";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(homeContentQueryOptions),
   component: Home,
+  errorComponent: HomeError,
+  pendingComponent: HomeSkeleton,
 });
 
 function Home() {
-  const { t } = useTranslation();
   return (
-    <section className="relative overflow-hidden pb-24">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70vh] bg-gradient-to-b from-alabaster to-transparent"
-      />
-      <Container className="pt-10 sm:pt-16 lg:pt-24">
-        <div className="max-w-3xl flex flex-col gap-8">
-          <SectionHeading
-            as="h1"
-            eyebrow={t("home.eyebrow")}
-            title={t("home.title")}
-            lede={t("home.lede")}
-          />
-          <div className="flex flex-wrap gap-3">
-            <CtaLink to="/donate" variant="donate">
-              {t("home.ctaDonate")}
-            </CtaLink>
-            <CtaLink to="/our-story" variant="ghost">
-              {t("home.ctaLearn")}
-            </CtaLink>
-          </div>
-          <p className="mt-8 max-w-xl text-sm text-muted-foreground">
-            The full landing experience — Ken Burns hero, proverb section,
-            documentary video, impact metrics, and founder spotlight — arrives
-            in the next phase of this build.
-          </p>
-        </div>
-      </Container>
-    </section>
+    <Suspense fallback={<HomeSkeleton />}>
+      <HomeContent />
+    </Suspense>
+  );
+}
+
+function HomeContent() {
+  const { data } = useSuspenseQuery(homeContentQueryOptions);
+  const { slides, sections, metrics, founder } = data;
+
+  return (
+    <>
+      <KenBurnsHero slides={slides} />
+      <ProverbSection section={sections.proverb} />
+      <FutureVisionSection section={sections.future_vision} />
+      <VideoStorySection section={sections.video_story} />
+      <ImpactMetricsSection metrics={metrics} />
+      <FounderSpotlight section={sections.founder_spotlight} founder={founder} />
+    </>
+  );
+}
+
+function HomeSkeleton() {
+  return (
+    <div className="min-h-[80vh] w-full animate-pulse bg-alabaster/50" aria-hidden="true" />
+  );
+}
+
+function HomeError({ error }: { error: Error }) {
+  console.error(error);
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center px-4">
+      <div className="max-w-md text-center">
+        <h1 className="font-editorial text-3xl text-foreground">
+          The homepage couldn't load.
+        </h1>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Please refresh, or return in a moment.
+        </p>
+      </div>
+    </div>
   );
 }
