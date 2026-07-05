@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
 
 export interface HeroSlide {
   id: string;
@@ -23,7 +23,7 @@ export interface HomeSection {
   media_alt: string | null;
   cta_label: string | null;
   cta_href: string | null;
-  extra: Record<string, unknown>;
+  extra: Json;
 }
 
 export interface ImpactMetric {
@@ -108,7 +108,7 @@ export const getHomeContent = createServerFn({ method: "GET" }).handler(
     for (const row of sectionsRes.data ?? []) {
       sections[row.section_key] = {
         ...row,
-        extra: (row.extra ?? {}) as Record<string, unknown>,
+        extra: (row.extra ?? {}) as Json,
       };
     }
 
