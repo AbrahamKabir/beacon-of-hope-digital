@@ -1,0 +1,18 @@
+"""Run all e2e auth tests sequentially."""
+import subprocess, sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+TESTS = ["test_login.py", "test_reset_password.py", "test_rate_limit.py"]
+
+failed = []
+for t in TESTS:
+    print(f"\n=== {t} ===")
+    r = subprocess.run([sys.executable, str(HERE / t)])
+    if r.returncode != 0:
+        failed.append(t)
+
+if failed:
+    print("\nFAILED:", ", ".join(failed))
+    sys.exit(1)
+print("\nAll e2e auth tests passed.")

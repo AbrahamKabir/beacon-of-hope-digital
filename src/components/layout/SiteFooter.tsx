@@ -142,6 +142,12 @@ export function SiteFooter() {
                   {session.user.email}
                 </span>
               </span>
+              <Link
+                to="/admin"
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Open dashboard →
+              </Link>
               <button
                 type="button"
                 onClick={handleSignOut}

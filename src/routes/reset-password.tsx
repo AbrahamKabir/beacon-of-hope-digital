@@ -63,7 +63,15 @@ function ResetPasswordPage() {
       await supabase.auth.signOut();
       setTimeout(() => navigate({ to: "/auth", replace: true }), 1400);
     } catch (err) {
-      setError((err as Error).message);
+      const msg = (err as Error).message;
+      const m = msg.toLowerCase();
+      if (m.includes("rate") || m.includes("too many") || m.includes("429")) {
+        setError(
+          "Too many attempts. For your security, please wait a few minutes before trying again.",
+        );
+      } else {
+        setError(msg);
+      }
     } finally {
       setBusy(false);
     }
