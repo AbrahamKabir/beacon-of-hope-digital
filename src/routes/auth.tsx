@@ -116,9 +116,31 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
+        // Route through server endpoint so rate limiting (5 attempts / 15 min per IP+email) applies.
+        const res = await fetch("/api/public/auth/login", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email: email.trim(), password }),
+        });
+        const payload = (await res.json().catch(() => ({}))) as {
+          error?: string;
+          access_token?: string;
+          refresh_token?: string;
+        };
+        if (!res.ok) {
+          throw new Error(
+            payload.error ??
+              (res.status === 429
+                ? "Too many attempts. Please wait 15 minutes."
+                : "Sign-in failed."),
+          );
+        }
+        if (!payload.access_token || !payload.refresh_token) {
+          throw new Error("Sign-in failed.");
+        }
+        const { error } = await supabase.auth.setSession({
+          access_token: payload.access_token,
+          refresh_token: payload.refresh_token,
         });
         if (error) throw error;
         navigate({ to: search.redirect ?? "/", replace: true });
