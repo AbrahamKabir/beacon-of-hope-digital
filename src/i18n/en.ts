@@ -42,6 +42,6 @@ export const en = {
     comingSoon: "This chapter is being written.",
     phasePlaceholder: "Rich content, stories, and imagery arrive in the next phase of this build.",
   },
-} as const;
+};
 
 export type Dictionary = typeof en;
