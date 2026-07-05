@@ -6,6 +6,9 @@ import type { NewsPost, Program } from "./content.functions";
 /** Draft-inclusive fetchers for /admin/preview/our-work and /admin/preview/news.
  *  Gated by requireSupabaseAuth so only signed-in editors see unpublished rows. */
 
+export type ProgramPreview = Program & { is_published: boolean };
+export type NewsPostPreview = NewsPost & { is_published: boolean };
+
 export const getProgramsPreview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<Program[]> => {
