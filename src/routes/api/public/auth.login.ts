@@ -53,8 +53,25 @@ export const Route = createFileRoute("/api/public/auth/login")({
         const { email, password } = parsed.data;
         const ip = clientIp(request);
 
+        const userAgent = request.headers.get("user-agent") ?? undefined;
+
         // Import server-only admin client inside the handler (never at module scope in a route file).
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+        const logEvent = (
+          event_type: "login_success" | "login_failure" | "login_blocked",
+          user_id?: string | null,
+          metadata: Record<string, unknown> = {},
+        ) => {
+          void supabaseAdmin.from("security_audit_log").insert({
+            event_type,
+            email,
+            ip_address: ip,
+            user_agent: userAgent,
+            user_id: user_id ?? null,
+            metadata,
+          });
+        };
 
         // Rate-limit check — combined by IP OR email over the last 15 minutes.
         const { data: failuresData, error: rateErr } = await supabaseAdmin.rpc(
@@ -68,13 +85,16 @@ export const Route = createFileRoute("/api/public/auth/login")({
 
         const failures = Number(failuresData ?? 0);
         if (failures >= MAX_FAILURES) {
+          const retryAfterSec = WINDOW_MINUTES * 60;
+          logEvent("login_blocked", null, { failures, retry_after_sec: retryAfterSec });
           return json(
             {
               error:
                 "Too many failed attempts. For your security, please wait 15 minutes before trying again.",
+              retry_after_sec: retryAfterSec,
             },
             429,
-            { "retry-after": String(WINDOW_MINUTES * 60) },
+            { "retry-after": String(retryAfterSec) },
           );
         }
 
@@ -87,12 +107,14 @@ export const Route = createFileRoute("/api/public/auth/login")({
 
         const { data, error } = await authClient.auth.signInWithPassword({ email, password });
 
+        const success = !error && !!data.session;
         // Record the attempt (best-effort; do not block the response on logging errors).
         void supabaseAdmin.from("login_attempts").insert({
           ip_address: ip,
           email,
-          success: !error && !!data.session,
+          success,
         });
+        logEvent(success ? "login_success" : "login_failure", data.user?.id ?? null);
 
         if (error || !data.session) {
           return json({ error: "Incorrect email or password." }, 401);
