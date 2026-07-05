@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Container } from "@/components/common/Container";
 import { Logo } from "@/components/brand/Logo";
 import { useTranslation } from "@/i18n/LanguageProvider";
-import { Facebook, Instagram, Youtube, Mail, Phone, MessageCircle } from "lucide-react";
+import { Facebook, Instagram, Youtube, Mail, Phone, MessageCircle, LogIn } from "lucide-react";
 
 export function SiteFooter() {
   const { t, dict } = useTranslation();
