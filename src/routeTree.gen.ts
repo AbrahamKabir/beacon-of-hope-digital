@@ -46,6 +46,7 @@ import { Route as AuthenticatedAdminContentFounderRouteImport } from './routes/_
 import { Route as AuthenticatedAdminPreviewOurWorkIndexRouteImport } from './routes/_authenticated/admin.preview.our-work.index'
 import { Route as AuthenticatedAdminPreviewNewsIndexRouteImport } from './routes/_authenticated/admin.preview.news.index'
 import { Route as AuthenticatedAdminPreviewOurWorkSlugRouteImport } from './routes/_authenticated/admin.preview.our-work.$slug'
+import { Route as AuthenticatedAdminPreviewNewsSlugRouteImport } from './routes/_authenticated/admin.preview.news.$slug'
 
 const VolunteerRoute = VolunteerRouteImport.update({
   id: '/volunteer',
@@ -246,6 +247,12 @@ const AuthenticatedAdminPreviewOurWorkSlugRoute =
     path: '/our-work/$slug',
     getParentRoute: () => AuthenticatedAdminPreviewRoute,
   } as any)
+const AuthenticatedAdminPreviewNewsSlugRoute =
+  AuthenticatedAdminPreviewNewsSlugRouteImport.update({
+    id: '/news/$slug',
+    path: '/news/$slug',
+    getParentRoute: () => AuthenticatedAdminPreviewRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -281,6 +288,7 @@ export interface FileRoutesByFullPath {
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/admin/content/': typeof AuthenticatedAdminContentIndexRoute
   '/admin/preview/': typeof AuthenticatedAdminPreviewIndexRoute
+  '/admin/preview/news/$slug': typeof AuthenticatedAdminPreviewNewsSlugRoute
   '/admin/preview/our-work/$slug': typeof AuthenticatedAdminPreviewOurWorkSlugRoute
   '/admin/preview/news/': typeof AuthenticatedAdminPreviewNewsIndexRoute
   '/admin/preview/our-work/': typeof AuthenticatedAdminPreviewOurWorkIndexRoute
@@ -315,6 +323,7 @@ export interface FileRoutesByTo {
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/admin/content': typeof AuthenticatedAdminContentIndexRoute
   '/admin/preview': typeof AuthenticatedAdminPreviewIndexRoute
+  '/admin/preview/news/$slug': typeof AuthenticatedAdminPreviewNewsSlugRoute
   '/admin/preview/our-work/$slug': typeof AuthenticatedAdminPreviewOurWorkSlugRoute
   '/admin/preview/news': typeof AuthenticatedAdminPreviewNewsIndexRoute
   '/admin/preview/our-work': typeof AuthenticatedAdminPreviewOurWorkIndexRoute
@@ -355,6 +364,7 @@ export interface FileRoutesById {
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/_authenticated/admin/content/': typeof AuthenticatedAdminContentIndexRoute
   '/_authenticated/admin/preview/': typeof AuthenticatedAdminPreviewIndexRoute
+  '/_authenticated/admin/preview/news/$slug': typeof AuthenticatedAdminPreviewNewsSlugRoute
   '/_authenticated/admin/preview/our-work/$slug': typeof AuthenticatedAdminPreviewOurWorkSlugRoute
   '/_authenticated/admin/preview/news/': typeof AuthenticatedAdminPreviewNewsIndexRoute
   '/_authenticated/admin/preview/our-work/': typeof AuthenticatedAdminPreviewOurWorkIndexRoute
@@ -395,6 +405,7 @@ export interface FileRouteTypes {
     | '/api/public/media/$'
     | '/admin/content/'
     | '/admin/preview/'
+    | '/admin/preview/news/$slug'
     | '/admin/preview/our-work/$slug'
     | '/admin/preview/news/'
     | '/admin/preview/our-work/'
@@ -429,6 +440,7 @@ export interface FileRouteTypes {
     | '/api/public/media/$'
     | '/admin/content'
     | '/admin/preview'
+    | '/admin/preview/news/$slug'
     | '/admin/preview/our-work/$slug'
     | '/admin/preview/news'
     | '/admin/preview/our-work'
@@ -468,6 +480,7 @@ export interface FileRouteTypes {
     | '/api/public/media/$'
     | '/_authenticated/admin/content/'
     | '/_authenticated/admin/preview/'
+    | '/_authenticated/admin/preview/news/$slug'
     | '/_authenticated/admin/preview/our-work/$slug'
     | '/_authenticated/admin/preview/news/'
     | '/_authenticated/admin/preview/our-work/'
@@ -753,6 +766,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPreviewOurWorkSlugRouteImport
       parentRoute: typeof AuthenticatedAdminPreviewRoute
     }
+    '/_authenticated/admin/preview/news/$slug': {
+      id: '/_authenticated/admin/preview/news/$slug'
+      path: '/news/$slug'
+      fullPath: '/admin/preview/news/$slug'
+      preLoaderRoute: typeof AuthenticatedAdminPreviewNewsSlugRouteImport
+      parentRoute: typeof AuthenticatedAdminPreviewRoute
+    }
   }
 }
 
@@ -788,6 +808,7 @@ const AuthenticatedAdminContentRouteWithChildren =
 
 interface AuthenticatedAdminPreviewRouteChildren {
   AuthenticatedAdminPreviewIndexRoute: typeof AuthenticatedAdminPreviewIndexRoute
+  AuthenticatedAdminPreviewNewsSlugRoute: typeof AuthenticatedAdminPreviewNewsSlugRoute
   AuthenticatedAdminPreviewOurWorkSlugRoute: typeof AuthenticatedAdminPreviewOurWorkSlugRoute
   AuthenticatedAdminPreviewNewsIndexRoute: typeof AuthenticatedAdminPreviewNewsIndexRoute
   AuthenticatedAdminPreviewOurWorkIndexRoute: typeof AuthenticatedAdminPreviewOurWorkIndexRoute
@@ -796,6 +817,8 @@ interface AuthenticatedAdminPreviewRouteChildren {
 const AuthenticatedAdminPreviewRouteChildren: AuthenticatedAdminPreviewRouteChildren =
   {
     AuthenticatedAdminPreviewIndexRoute: AuthenticatedAdminPreviewIndexRoute,
+    AuthenticatedAdminPreviewNewsSlugRoute:
+      AuthenticatedAdminPreviewNewsSlugRoute,
     AuthenticatedAdminPreviewOurWorkSlugRoute:
       AuthenticatedAdminPreviewOurWorkSlugRoute,
     AuthenticatedAdminPreviewNewsIndexRoute:
