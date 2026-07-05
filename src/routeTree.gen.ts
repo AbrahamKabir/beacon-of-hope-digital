@@ -16,11 +16,11 @@ import { Route as OurStoryRouteImport } from './routes/our-story'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as DonateRouteImport } from './routes/donate'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as OurWorkIndexRouteImport } from './routes/our-work.index'
-import { Route as OurWorkSchoolRouteImport } from './routes/our-work.school'
-import { Route as OurWorkOldAgeHomeRouteImport } from './routes/our-work.old-age-home'
-import { Route as OurWorkMedicalCenterRouteImport } from './routes/our-work.medical-center'
+import { Route as OurWorkSlugRouteImport } from './routes/our-work.$slug'
+import { Route as NewsSlugRouteImport } from './routes/news.$slug'
 
 const VolunteerRoute = VolunteerRouteImport.update({
   id: '/volunteer',
@@ -57,6 +57,11 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -67,68 +72,64 @@ const OurWorkIndexRoute = OurWorkIndexRouteImport.update({
   path: '/',
   getParentRoute: () => OurWorkRoute,
 } as any)
-const OurWorkSchoolRoute = OurWorkSchoolRouteImport.update({
-  id: '/school',
-  path: '/school',
+const OurWorkSlugRoute = OurWorkSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
   getParentRoute: () => OurWorkRoute,
 } as any)
-const OurWorkOldAgeHomeRoute = OurWorkOldAgeHomeRouteImport.update({
-  id: '/old-age-home',
-  path: '/old-age-home',
-  getParentRoute: () => OurWorkRoute,
-} as any)
-const OurWorkMedicalCenterRoute = OurWorkMedicalCenterRouteImport.update({
-  id: '/medical-center',
-  path: '/medical-center',
-  getParentRoute: () => OurWorkRoute,
+const NewsSlugRoute = NewsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => NewsRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
-  '/news': typeof NewsRoute
+  '/news': typeof NewsRouteWithChildren
   '/our-story': typeof OurStoryRoute
   '/our-work': typeof OurWorkRouteWithChildren
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
-  '/our-work/medical-center': typeof OurWorkMedicalCenterRoute
-  '/our-work/old-age-home': typeof OurWorkOldAgeHomeRoute
-  '/our-work/school': typeof OurWorkSchoolRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work/': typeof OurWorkIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
-  '/news': typeof NewsRoute
+  '/news': typeof NewsRouteWithChildren
   '/our-story': typeof OurStoryRoute
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
-  '/our-work/medical-center': typeof OurWorkMedicalCenterRoute
-  '/our-work/old-age-home': typeof OurWorkOldAgeHomeRoute
-  '/our-work/school': typeof OurWorkSchoolRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work': typeof OurWorkIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
-  '/news': typeof NewsRoute
+  '/news': typeof NewsRouteWithChildren
   '/our-story': typeof OurStoryRoute
   '/our-work': typeof OurWorkRouteWithChildren
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
-  '/our-work/medical-center': typeof OurWorkMedicalCenterRoute
-  '/our-work/old-age-home': typeof OurWorkOldAgeHomeRoute
-  '/our-work/school': typeof OurWorkSchoolRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work/': typeof OurWorkIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/contact'
     | '/donate'
     | '/news'
@@ -136,26 +137,26 @@ export interface FileRouteTypes {
     | '/our-work'
     | '/transparency'
     | '/volunteer'
-    | '/our-work/medical-center'
-    | '/our-work/old-age-home'
-    | '/our-work/school'
+    | '/news/$slug'
+    | '/our-work/$slug'
     | '/our-work/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/contact'
     | '/donate'
     | '/news'
     | '/our-story'
     | '/transparency'
     | '/volunteer'
-    | '/our-work/medical-center'
-    | '/our-work/old-age-home'
-    | '/our-work/school'
+    | '/news/$slug'
+    | '/our-work/$slug'
     | '/our-work'
   id:
     | '__root__'
     | '/'
+    | '/auth'
     | '/contact'
     | '/donate'
     | '/news'
@@ -163,17 +164,17 @@ export interface FileRouteTypes {
     | '/our-work'
     | '/transparency'
     | '/volunteer'
-    | '/our-work/medical-center'
-    | '/our-work/old-age-home'
-    | '/our-work/school'
+    | '/news/$slug'
+    | '/our-work/$slug'
     | '/our-work/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   DonateRoute: typeof DonateRoute
-  NewsRoute: typeof NewsRoute
+  NewsRoute: typeof NewsRouteWithChildren
   OurStoryRoute: typeof OurStoryRoute
   OurWorkRoute: typeof OurWorkRouteWithChildren
   TransparencyRoute: typeof TransparencyRoute
@@ -231,6 +232,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -245,41 +253,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OurWorkIndexRouteImport
       parentRoute: typeof OurWorkRoute
     }
-    '/our-work/school': {
-      id: '/our-work/school'
-      path: '/school'
-      fullPath: '/our-work/school'
-      preLoaderRoute: typeof OurWorkSchoolRouteImport
+    '/our-work/$slug': {
+      id: '/our-work/$slug'
+      path: '/$slug'
+      fullPath: '/our-work/$slug'
+      preLoaderRoute: typeof OurWorkSlugRouteImport
       parentRoute: typeof OurWorkRoute
     }
-    '/our-work/old-age-home': {
-      id: '/our-work/old-age-home'
-      path: '/old-age-home'
-      fullPath: '/our-work/old-age-home'
-      preLoaderRoute: typeof OurWorkOldAgeHomeRouteImport
-      parentRoute: typeof OurWorkRoute
-    }
-    '/our-work/medical-center': {
-      id: '/our-work/medical-center'
-      path: '/medical-center'
-      fullPath: '/our-work/medical-center'
-      preLoaderRoute: typeof OurWorkMedicalCenterRouteImport
-      parentRoute: typeof OurWorkRoute
+    '/news/$slug': {
+      id: '/news/$slug'
+      path: '/$slug'
+      fullPath: '/news/$slug'
+      preLoaderRoute: typeof NewsSlugRouteImport
+      parentRoute: typeof NewsRoute
     }
   }
 }
 
+interface NewsRouteChildren {
+  NewsSlugRoute: typeof NewsSlugRoute
+}
+
+const NewsRouteChildren: NewsRouteChildren = {
+  NewsSlugRoute: NewsSlugRoute,
+}
+
+const NewsRouteWithChildren = NewsRoute._addFileChildren(NewsRouteChildren)
+
 interface OurWorkRouteChildren {
-  OurWorkMedicalCenterRoute: typeof OurWorkMedicalCenterRoute
-  OurWorkOldAgeHomeRoute: typeof OurWorkOldAgeHomeRoute
-  OurWorkSchoolRoute: typeof OurWorkSchoolRoute
+  OurWorkSlugRoute: typeof OurWorkSlugRoute
   OurWorkIndexRoute: typeof OurWorkIndexRoute
 }
 
 const OurWorkRouteChildren: OurWorkRouteChildren = {
-  OurWorkMedicalCenterRoute: OurWorkMedicalCenterRoute,
-  OurWorkOldAgeHomeRoute: OurWorkOldAgeHomeRoute,
-  OurWorkSchoolRoute: OurWorkSchoolRoute,
+  OurWorkSlugRoute: OurWorkSlugRoute,
   OurWorkIndexRoute: OurWorkIndexRoute,
 }
 
@@ -288,9 +295,10 @@ const OurWorkRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   DonateRoute: DonateRoute,
-  NewsRoute: NewsRoute,
+  NewsRoute: NewsRouteWithChildren,
   OurStoryRoute: OurStoryRoute,
   OurWorkRoute: OurWorkRouteWithChildren,
   TransparencyRoute: TransparencyRoute,

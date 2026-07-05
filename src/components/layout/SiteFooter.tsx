@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Container } from "@/components/common/Container";
 import { Logo } from "@/components/brand/Logo";
 import { useTranslation } from "@/i18n/LanguageProvider";
-import { Facebook, Instagram, Youtube, Mail, Phone, MessageCircle } from "lucide-react";
+import { Facebook, Instagram, Youtube, Mail, Phone, MessageCircle, LogIn } from "lucide-react";
 
 export function SiteFooter() {
   const { t, dict } = useTranslation();
@@ -107,12 +107,33 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-3 border-t border-border/60 pt-6 text-xs text-muted-foreground md:flex-row md:items-center">
-          <span>
-            © {year} {dict.brand.name}. {t("footer.rights")}
-          </span>
-          <span>Manikganj · Bangladesh</span>
+        <div className="mt-14 flex flex-col items-start justify-between gap-6 border-t border-border/60 pt-8 md:flex-row md:items-center">
+          <Link
+            to="/auth"
+            aria-label="Sign in to the content administration area"
+            className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-border/60 bg-canvas px-5 py-2.5 text-sm font-medium text-foreground shadow-clay-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-clay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 translate-x-[-120%] bg-gradient-to-r from-primary/0 via-primary/15 to-primary/0 transition-transform duration-700 ease-out group-hover:translate-x-[120%]"
+            />
+            <span
+              aria-hidden="true"
+              className="relative flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground"
+            >
+              <LogIn className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+            </span>
+            <span>Editor sign in</span>
+          </Link>
+
+          <div className="flex flex-col items-start gap-1 text-xs text-muted-foreground md:items-end">
+            <span>
+              © {year} {dict.brand.name}. {t("footer.rights")}
+            </span>
+            <span>Manikganj · Bangladesh</span>
+          </div>
         </div>
+
       </Container>
     </footer>
   );

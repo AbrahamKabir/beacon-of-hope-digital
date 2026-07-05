@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      annual_reports: {
+        Row: {
+          created_at: string
+          file_url: string | null
+          highlights: Json
+          id: string
+          is_published: boolean
+          summary: string | null
+          title: string
+          updated_at: string
+          year: number
+        }
+        Insert: {
+          created_at?: string
+          file_url?: string | null
+          highlights?: Json
+          id?: string
+          is_published?: boolean
+          summary?: string | null
+          title: string
+          updated_at?: string
+          year: number
+        }
+        Update: {
+          created_at?: string
+          file_url?: string | null
+          highlights?: Json
+          id?: string
+          is_published?: boolean
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          year?: number
+        }
+        Relationships: []
+      }
       founder_profile: {
         Row: {
           birthplace: string | null
@@ -185,6 +221,156 @@ export type Database = {
           suffix?: string | null
           updated_at?: string
           value?: number
+        }
+        Relationships: []
+      }
+      news_posts: {
+        Row: {
+          body: string | null
+          category: string | null
+          cover_alt: string | null
+          cover_url: string | null
+          created_at: string
+          excerpt: string | null
+          id: string
+          is_published: boolean
+          published_at: string
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string | null
+          category?: string | null
+          cover_alt?: string | null
+          cover_url?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          is_published?: boolean
+          published_at?: string
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          category?: string | null
+          cover_alt?: string | null
+          cover_url?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          is_published?: boolean
+          published_at?: string
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      page_sections: {
+        Row: {
+          body: string | null
+          created_at: string
+          cta_href: string | null
+          cta_label: string | null
+          extra: Json
+          eyebrow: string | null
+          id: string
+          is_published: boolean
+          media_alt: string | null
+          media_url: string | null
+          order_index: number
+          page_key: string
+          section_key: string
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          cta_href?: string | null
+          cta_label?: string | null
+          extra?: Json
+          eyebrow?: string | null
+          id?: string
+          is_published?: boolean
+          media_alt?: string | null
+          media_url?: string | null
+          order_index?: number
+          page_key: string
+          section_key: string
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          cta_href?: string | null
+          cta_label?: string | null
+          extra?: Json
+          eyebrow?: string | null
+          id?: string
+          is_published?: boolean
+          media_alt?: string | null
+          media_url?: string | null
+          order_index?: number
+          page_key?: string
+          section_key?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      programs: {
+        Row: {
+          body: string | null
+          created_at: string
+          features: Json
+          gallery: Json
+          hero_image_alt: string | null
+          hero_image_url: string | null
+          id: string
+          is_published: boolean
+          name: string
+          order_index: number
+          slug: string
+          stats: Json
+          tagline: string | null
+          updated_at: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          features?: Json
+          gallery?: Json
+          hero_image_alt?: string | null
+          hero_image_url?: string | null
+          id?: string
+          is_published?: boolean
+          name: string
+          order_index?: number
+          slug: string
+          stats?: Json
+          tagline?: string | null
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          features?: Json
+          gallery?: Json
+          hero_image_alt?: string | null
+          hero_image_url?: string | null
+          id?: string
+          is_published?: boolean
+          name?: string
+          order_index?: number
+          slug?: string
+          stats?: Json
+          tagline?: string | null
+          updated_at?: string
         }
         Relationships: []
       }

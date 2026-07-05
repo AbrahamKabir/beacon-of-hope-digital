@@ -1,14 +1,19 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { PagePlaceholder } from "@/components/common/PagePlaceholder";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Container } from "@/components/common/Container";
+import { SectionHeading } from "@/components/common/SectionHeading";
+import { newsPostsQueryOptions } from "@/lib/content.queries";
 
 export const Route = createFileRoute("/news")({
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(newsPostsQueryOptions),
   head: () => ({
     meta: [
       { title: "News — Abdul Ali Shebashram" },
       {
         name: "description",
         content:
-          "Stories, announcements, and gallery updates from Abdul Ali Shebashram.",
+          "Stories, announcements, and gallery updates from Abdul Ali Shebashram's campus and community programs.",
       },
       { property: "og:title", content: "News — Abdul Ali Shebashram" },
       {
@@ -18,11 +23,84 @@ export const Route = createFileRoute("/news")({
       },
     ],
   }),
-  component: () => (
-    <PagePlaceholder
-      eyebrow="News"
-      title="Stories from the campus."
-      lede="An editorial feed of blog posts, announcements, and gallery updates. Filterable by wing. Live content arrives in Phase 3."
-    />
-  ),
+  component: NewsPage,
 });
+
+function formatDate(iso: string) {
+  try {
+    return new Date(iso).toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function NewsPage() {
+  const { data: posts } = useSuspenseQuery(newsPostsQueryOptions);
+
+  return (
+    <section className="pb-24">
+      <Container className="pt-8 sm:pt-14">
+        <SectionHeading
+          as="h1"
+          eyebrow="News"
+          title="Stories from the campus."
+          lede="Announcements, program updates, and glimpses of daily life at Abdul Ali Shebashram."
+        />
+
+        <div className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post) => (
+            <Link
+              key={post.id}
+              to="/news/$slug"
+              params={{ slug: post.slug }}
+              className="group flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-canvas shadow-clay-sm transition hover:shadow-clay"
+            >
+              {post.cover_url ? (
+                <div className="aspect-[16/10] overflow-hidden">
+                  <img
+                    src={post.cover_url}
+                    alt={post.cover_alt ?? post.title}
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                    loading="lazy"
+                  />
+                </div>
+              ) : null}
+              <div className="flex flex-1 flex-col gap-3 p-6">
+                <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
+                  {post.category ? (
+                    <span className="text-primary">{post.category}</span>
+                  ) : null}
+                  {post.category ? <span>·</span> : null}
+                  <time dateTime={post.published_at}>
+                    {formatDate(post.published_at)}
+                  </time>
+                </div>
+                <h2 className="font-editorial text-xl leading-snug text-balance">
+                  {post.title}
+                </h2>
+                {post.excerpt ? (
+                  <p className="text-sm text-muted-foreground text-pretty line-clamp-3">
+                    {post.excerpt}
+                  </p>
+                ) : null}
+                <span className="mt-auto pt-3 text-sm font-medium text-primary group-hover:underline">
+                  Read story →
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        {posts.length === 0 ? (
+          <p className="mt-16 text-sm text-muted-foreground">
+            No stories published yet. Check back soon.
+          </p>
+        ) : null}
+      </Container>
+    </section>
+  );
+}
