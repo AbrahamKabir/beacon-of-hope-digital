@@ -1,24 +1,44 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Container } from "@/components/common/Container";
+import { SectionHeading } from "@/components/common/SectionHeading";
+import { CtaLink } from "@/components/common/CtaButton";
+import { useTranslation } from "@/i18n/LanguageProvider";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Home() {
+  const { t } = useTranslation();
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
+    <section className="relative overflow-hidden pb-24">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70vh] bg-gradient-to-b from-alabaster to-transparent"
       />
-    </div>
+      <Container className="pt-10 sm:pt-16 lg:pt-24">
+        <div className="max-w-3xl flex flex-col gap-8">
+          <SectionHeading
+            as="h1"
+            eyebrow={t("home.eyebrow")}
+            title={t("home.title")}
+            lede={t("home.lede")}
+          />
+          <div className="flex flex-wrap gap-3">
+            <CtaLink to="/donate" variant="donate">
+              {t("home.ctaDonate")}
+            </CtaLink>
+            <CtaLink to="/our-story" variant="ghost">
+              {t("home.ctaLearn")}
+            </CtaLink>
+          </div>
+          <p className="mt-8 max-w-xl text-sm text-muted-foreground">
+            The full landing experience — Ken Burns hero, proverb section,
+            documentary video, impact metrics, and founder spotlight — arrives
+            in the next phase of this build.
+          </p>
+        </div>
+      </Container>
+    </section>
   );
 }

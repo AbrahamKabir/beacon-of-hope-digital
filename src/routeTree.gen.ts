@@ -9,38 +9,228 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as VolunteerRouteImport } from './routes/volunteer'
+import { Route as TransparencyRouteImport } from './routes/transparency'
+import { Route as OurWorkRouteImport } from './routes/our-work'
+import { Route as OurStoryRouteImport } from './routes/our-story'
+import { Route as NewsRouteImport } from './routes/news'
+import { Route as DonateRouteImport } from './routes/donate'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as OurWorkIndexRouteImport } from './routes/our-work.index'
+import { Route as OurWorkSchoolRouteImport } from './routes/our-work.school'
+import { Route as OurWorkOldAgeHomeRouteImport } from './routes/our-work.old-age-home'
+import { Route as OurWorkMedicalCenterRouteImport } from './routes/our-work.medical-center'
 
+const VolunteerRoute = VolunteerRouteImport.update({
+  id: '/volunteer',
+  path: '/volunteer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransparencyRoute = TransparencyRouteImport.update({
+  id: '/transparency',
+  path: '/transparency',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OurWorkRoute = OurWorkRouteImport.update({
+  id: '/our-work',
+  path: '/our-work',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OurStoryRoute = OurStoryRouteImport.update({
+  id: '/our-story',
+  path: '/our-story',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsRoute = NewsRouteImport.update({
+  id: '/news',
+  path: '/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DonateRoute = DonateRouteImport.update({
+  id: '/donate',
+  path: '/donate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OurWorkIndexRoute = OurWorkIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OurWorkRoute,
+} as any)
+const OurWorkSchoolRoute = OurWorkSchoolRouteImport.update({
+  id: '/school',
+  path: '/school',
+  getParentRoute: () => OurWorkRoute,
+} as any)
+const OurWorkOldAgeHomeRoute = OurWorkOldAgeHomeRouteImport.update({
+  id: '/old-age-home',
+  path: '/old-age-home',
+  getParentRoute: () => OurWorkRoute,
+} as any)
+const OurWorkMedicalCenterRoute = OurWorkMedicalCenterRouteImport.update({
+  id: '/medical-center',
+  path: '/medical-center',
+  getParentRoute: () => OurWorkRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/contact': typeof ContactRoute
+  '/donate': typeof DonateRoute
+  '/news': typeof NewsRoute
+  '/our-story': typeof OurStoryRoute
+  '/our-work': typeof OurWorkRouteWithChildren
+  '/transparency': typeof TransparencyRoute
+  '/volunteer': typeof VolunteerRoute
+  '/our-work/medical-center': typeof OurWorkMedicalCenterRoute
+  '/our-work/old-age-home': typeof OurWorkOldAgeHomeRoute
+  '/our-work/school': typeof OurWorkSchoolRoute
+  '/our-work/': typeof OurWorkIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/contact': typeof ContactRoute
+  '/donate': typeof DonateRoute
+  '/news': typeof NewsRoute
+  '/our-story': typeof OurStoryRoute
+  '/transparency': typeof TransparencyRoute
+  '/volunteer': typeof VolunteerRoute
+  '/our-work/medical-center': typeof OurWorkMedicalCenterRoute
+  '/our-work/old-age-home': typeof OurWorkOldAgeHomeRoute
+  '/our-work/school': typeof OurWorkSchoolRoute
+  '/our-work': typeof OurWorkIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/contact': typeof ContactRoute
+  '/donate': typeof DonateRoute
+  '/news': typeof NewsRoute
+  '/our-story': typeof OurStoryRoute
+  '/our-work': typeof OurWorkRouteWithChildren
+  '/transparency': typeof TransparencyRoute
+  '/volunteer': typeof VolunteerRoute
+  '/our-work/medical-center': typeof OurWorkMedicalCenterRoute
+  '/our-work/old-age-home': typeof OurWorkOldAgeHomeRoute
+  '/our-work/school': typeof OurWorkSchoolRoute
+  '/our-work/': typeof OurWorkIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/contact'
+    | '/donate'
+    | '/news'
+    | '/our-story'
+    | '/our-work'
+    | '/transparency'
+    | '/volunteer'
+    | '/our-work/medical-center'
+    | '/our-work/old-age-home'
+    | '/our-work/school'
+    | '/our-work/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/contact'
+    | '/donate'
+    | '/news'
+    | '/our-story'
+    | '/transparency'
+    | '/volunteer'
+    | '/our-work/medical-center'
+    | '/our-work/old-age-home'
+    | '/our-work/school'
+    | '/our-work'
+  id:
+    | '__root__'
+    | '/'
+    | '/contact'
+    | '/donate'
+    | '/news'
+    | '/our-story'
+    | '/our-work'
+    | '/transparency'
+    | '/volunteer'
+    | '/our-work/medical-center'
+    | '/our-work/old-age-home'
+    | '/our-work/school'
+    | '/our-work/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ContactRoute: typeof ContactRoute
+  DonateRoute: typeof DonateRoute
+  NewsRoute: typeof NewsRoute
+  OurStoryRoute: typeof OurStoryRoute
+  OurWorkRoute: typeof OurWorkRouteWithChildren
+  TransparencyRoute: typeof TransparencyRoute
+  VolunteerRoute: typeof VolunteerRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/volunteer': {
+      id: '/volunteer'
+      path: '/volunteer'
+      fullPath: '/volunteer'
+      preLoaderRoute: typeof VolunteerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transparency': {
+      id: '/transparency'
+      path: '/transparency'
+      fullPath: '/transparency'
+      preLoaderRoute: typeof TransparencyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/our-work': {
+      id: '/our-work'
+      path: '/our-work'
+      fullPath: '/our-work'
+      preLoaderRoute: typeof OurWorkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/our-story': {
+      id: '/our-story'
+      path: '/our-story'
+      fullPath: '/our-story'
+      preLoaderRoute: typeof OurStoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news': {
+      id: '/news'
+      path: '/news'
+      fullPath: '/news'
+      preLoaderRoute: typeof NewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/donate': {
+      id: '/donate'
+      path: '/donate'
+      fullPath: '/donate'
+      preLoaderRoute: typeof DonateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +238,63 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/our-work/': {
+      id: '/our-work/'
+      path: '/'
+      fullPath: '/our-work/'
+      preLoaderRoute: typeof OurWorkIndexRouteImport
+      parentRoute: typeof OurWorkRoute
+    }
+    '/our-work/school': {
+      id: '/our-work/school'
+      path: '/school'
+      fullPath: '/our-work/school'
+      preLoaderRoute: typeof OurWorkSchoolRouteImport
+      parentRoute: typeof OurWorkRoute
+    }
+    '/our-work/old-age-home': {
+      id: '/our-work/old-age-home'
+      path: '/old-age-home'
+      fullPath: '/our-work/old-age-home'
+      preLoaderRoute: typeof OurWorkOldAgeHomeRouteImport
+      parentRoute: typeof OurWorkRoute
+    }
+    '/our-work/medical-center': {
+      id: '/our-work/medical-center'
+      path: '/medical-center'
+      fullPath: '/our-work/medical-center'
+      preLoaderRoute: typeof OurWorkMedicalCenterRouteImport
+      parentRoute: typeof OurWorkRoute
+    }
   }
 }
 
+interface OurWorkRouteChildren {
+  OurWorkMedicalCenterRoute: typeof OurWorkMedicalCenterRoute
+  OurWorkOldAgeHomeRoute: typeof OurWorkOldAgeHomeRoute
+  OurWorkSchoolRoute: typeof OurWorkSchoolRoute
+  OurWorkIndexRoute: typeof OurWorkIndexRoute
+}
+
+const OurWorkRouteChildren: OurWorkRouteChildren = {
+  OurWorkMedicalCenterRoute: OurWorkMedicalCenterRoute,
+  OurWorkOldAgeHomeRoute: OurWorkOldAgeHomeRoute,
+  OurWorkSchoolRoute: OurWorkSchoolRoute,
+  OurWorkIndexRoute: OurWorkIndexRoute,
+}
+
+const OurWorkRouteWithChildren =
+  OurWorkRoute._addFileChildren(OurWorkRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ContactRoute: ContactRoute,
+  DonateRoute: DonateRoute,
+  NewsRoute: NewsRoute,
+  OurStoryRoute: OurStoryRoute,
+  OurWorkRoute: OurWorkRouteWithChildren,
+  TransparencyRoute: TransparencyRoute,
+  VolunteerRoute: VolunteerRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
