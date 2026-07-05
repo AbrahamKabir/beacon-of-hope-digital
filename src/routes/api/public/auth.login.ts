@@ -108,12 +108,13 @@ export const Route = createFileRoute("/api/public/auth/login")({
         const { data, error } = await authClient.auth.signInWithPassword({ email, password });
 
         const success = !error && !!data.session;
-        // Record the attempt (best-effort; do not block the response on logging errors).
-        void supabaseAdmin.from("login_attempts").insert({
-          ip_address: ip,
-          email,
-          success,
-        });
+        // Await failed-attempt inserts so the rate limiter sees them on the next call.
+        // Successful attempts can be logged best-effort.
+        if (success) {
+          void supabaseAdmin.from("login_attempts").insert({ ip_address: ip, email, success });
+        } else {
+          await supabaseAdmin.from("login_attempts").insert({ ip_address: ip, email, success });
+        }
         logEvent(success ? "login_success" : "login_failure", data.user?.id ?? null);
 
         if (error || !data.session) {
