@@ -14,7 +14,180 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      founder_profile: {
+        Row: {
+          birthplace: string | null
+          born_on: string | null
+          created_at: string
+          full_bio: string | null
+          id: string
+          is_active: boolean
+          name: string
+          portrait_alt: string | null
+          portrait_url: string | null
+          role: string | null
+          short_bio: string | null
+          updated_at: string
+        }
+        Insert: {
+          birthplace?: string | null
+          born_on?: string | null
+          created_at?: string
+          full_bio?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          portrait_alt?: string | null
+          portrait_url?: string | null
+          role?: string | null
+          short_bio?: string | null
+          updated_at?: string
+        }
+        Update: {
+          birthplace?: string | null
+          born_on?: string | null
+          created_at?: string
+          full_bio?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          portrait_alt?: string | null
+          portrait_url?: string | null
+          role?: string | null
+          short_bio?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      home_hero_slides: {
+        Row: {
+          created_at: string
+          cta_href: string | null
+          cta_label: string | null
+          eyebrow: string | null
+          id: string
+          image_alt: string
+          image_url: string
+          is_published: boolean
+          order_index: number
+          subtitle: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          cta_href?: string | null
+          cta_label?: string | null
+          eyebrow?: string | null
+          id?: string
+          image_alt?: string
+          image_url: string
+          is_published?: boolean
+          order_index?: number
+          subtitle?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          cta_href?: string | null
+          cta_label?: string | null
+          eyebrow?: string | null
+          id?: string
+          image_alt?: string
+          image_url?: string
+          is_published?: boolean
+          order_index?: number
+          subtitle?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      home_sections: {
+        Row: {
+          body: string | null
+          created_at: string
+          cta_href: string | null
+          cta_label: string | null
+          extra: Json
+          eyebrow: string | null
+          id: string
+          is_published: boolean
+          media_alt: string | null
+          media_url: string | null
+          section_key: string
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          cta_href?: string | null
+          cta_label?: string | null
+          extra?: Json
+          eyebrow?: string | null
+          id?: string
+          is_published?: boolean
+          media_alt?: string | null
+          media_url?: string | null
+          section_key: string
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          cta_href?: string | null
+          cta_label?: string | null
+          extra?: Json
+          eyebrow?: string | null
+          id?: string
+          is_published?: boolean
+          media_alt?: string | null
+          media_url?: string | null
+          section_key?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      impact_metrics: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_published: boolean
+          label: string
+          order_index: number
+          suffix: string | null
+          updated_at: string
+          value: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_published?: boolean
+          label: string
+          order_index?: number
+          suffix?: string | null
+          updated_at?: string
+          value?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_published?: boolean
+          label?: string
+          order_index?: number
+          suffix?: string | null
+          updated_at?: string
+          value?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
