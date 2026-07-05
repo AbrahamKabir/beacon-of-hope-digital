@@ -3,7 +3,13 @@ import subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
-TESTS = ["test_login.py", "test_reset_password.py", "test_rate_limit.py"]
+TESTS = [
+    "test_login.py",
+    "test_reset_password.py",
+    "test_rate_limit.py",
+    "test_sitemap_robots.py",
+    "test_media_proxy.py",
+]
 
 failed = []
 for t in TESTS:

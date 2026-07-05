@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Upload, Copy, Check, Trash2, Image as ImageIcon } from "lucide-react";
+import { Loader2, Upload, Copy, Check, Trash2, Image as ImageIcon, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface MediaAsset {
@@ -181,22 +181,75 @@ function MediaAdmin() {
       ) : (query.data ?? []).length === 0 ? (
         <p className="mt-10 text-sm text-muted-foreground">No media uploaded yet.</p>
       ) : (
-        <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {(query.data ?? []).map((asset) => (
+        <MediaGrid
+          assets={query.data ?? []}
+          onDelete={(asset) => {
+            if (confirm(`Delete "${asset.filename}"? This cannot be undone.`)) {
+              deleteMut.mutate(asset);
+            }
+          }}
+          onSaveAlt={(id, alt) => updateAlt.mutate({ id, alt_text: alt })}
+        />
+      )}
+    </div>
+  );
+}
+
+function MediaGrid({
+  assets,
+  onDelete,
+  onSaveAlt,
+}: {
+  assets: MediaAsset[];
+  onDelete: (a: MediaAsset) => void;
+  onSaveAlt: (id: string, alt: string) => void;
+}) {
+  const [q, setQ] = useState("");
+  const filtered = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    if (!needle) return assets;
+    return assets.filter(
+      (a) =>
+        a.filename.toLowerCase().includes(needle) ||
+        (a.alt_text ?? "").toLowerCase().includes(needle),
+    );
+  }, [q, assets]);
+  return (
+    <>
+      <div className="mt-8 flex items-center gap-3">
+        <div className="relative w-full max-w-md">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search by filename or alt text…"
+            aria-label="Search media"
+            className="w-full rounded-full border border-border bg-background pl-9 pr-3 py-1.5 text-sm"
+          />
+        </div>
+        <span className="text-xs text-muted-foreground">
+          {filtered.length} of {assets.length}
+        </span>
+      </div>
+      {filtered.length === 0 ? (
+        <p className="mt-6 text-sm text-muted-foreground">No images match your search.</p>
+      ) : (
+        <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {filtered.map((asset) => (
             <MediaCard
               key={asset.id}
               asset={asset}
-              onDelete={() => {
-                if (confirm(`Delete "${asset.filename}"? This cannot be undone.`)) {
-                  deleteMut.mutate(asset);
-                }
-              }}
-              onSaveAlt={(alt) => updateAlt.mutate({ id: asset.id, alt_text: alt })}
+              onDelete={() => onDelete(asset)}
+              onSaveAlt={(alt) => onSaveAlt(asset.id, alt)}
             />
           ))}
         </ul>
       )}
-    </div>
+    </>
   );
 }
 

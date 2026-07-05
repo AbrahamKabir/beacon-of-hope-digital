@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Mail, Phone, MapPin, Save, RefreshCw } from "lucide-react";
+import { Loader2, Mail, Phone, MapPin, Save, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 type Status = "new" | "contacted" | "onboarded" | "declined" | "archived";
@@ -29,6 +29,8 @@ const STATUSES: { value: Status; label: string; tone: string }[] = [
   { value: "archived", label: "Archived", tone: "bg-muted text-muted-foreground border-border" },
 ];
 
+const PAGE_SIZE = 10;
+
 export const Route = createFileRoute("/_authenticated/admin/volunteers")({
   head: () => ({
     meta: [
@@ -42,6 +44,9 @@ export const Route = createFileRoute("/_authenticated/admin/volunteers")({
 function VolunteersAdmin() {
   const qc = useQueryClient();
   const [filter, setFilter] = useState<Status | "all">("all");
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkStatus, setBulkStatus] = useState<Status>("contacted");
 
   const query = useQuery({
     queryKey: ["admin", "volunteers"],
@@ -55,10 +60,19 @@ function VolunteersAdmin() {
     },
   });
 
-  const rows = useMemo(
+  const filtered = useMemo(
     () => (query.data ?? []).filter((r) => filter === "all" || r.status === filter),
     [query.data, filter],
   );
+
+  useEffect(() => {
+    setPage(1);
+    setSelected(new Set());
+  }, [filter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paged = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: query.data?.length ?? 0 };
@@ -66,6 +80,39 @@ function VolunteersAdmin() {
     for (const r of query.data ?? []) c[r.status] = (c[r.status] ?? 0) + 1;
     return c;
   }, [query.data]);
+
+  const pageIds = paged.map((r) => r.id);
+  const allSelected = pageIds.length > 0 && pageIds.every((id) => selected.has(id));
+
+  const toggleAll = () => {
+    const next = new Set(selected);
+    if (allSelected) pageIds.forEach((id) => next.delete(id));
+    else pageIds.forEach((id) => next.add(id));
+    setSelected(next);
+  };
+
+  const toggleOne = (id: string) => {
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelected(next);
+  };
+
+  const bulkMut = useMutation({
+    mutationFn: async () => {
+      const ids = Array.from(selected);
+      if (!ids.length) return;
+      const { error } = await supabase
+        .from("volunteer_applications")
+        .update({ status: bulkStatus })
+        .in("id", ids);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setSelected(new Set());
+      qc.invalidateQueries({ queryKey: ["admin", "volunteers"] });
+    },
+  });
 
   return (
     <div>
@@ -103,6 +150,51 @@ function VolunteersAdmin() {
         ))}
       </div>
 
+      {selected.size > 0 && (
+        <div
+          role="region"
+          aria-label="Bulk actions"
+          className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm"
+        >
+          <span className="font-medium">{selected.size} selected</span>
+          <label className="flex items-center gap-2 text-xs">
+            Set status to
+            <select
+              value={bulkStatus}
+              onChange={(e) => setBulkStatus(e.target.value as Status)}
+              className="rounded-lg border border-border bg-background px-2 py-1 text-xs"
+            >
+              {STATUSES.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={() => bulkMut.mutate()}
+            disabled={bulkMut.isPending}
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-1.5 text-xs text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          >
+            {bulkMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+            Apply
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelected(new Set())}
+            className="text-xs text-muted-foreground hover:text-foreground"
+          >
+            Clear
+          </button>
+          {bulkMut.isError && (
+            <span className="text-xs text-destructive" role="alert">
+              Bulk update failed.
+            </span>
+          )}
+        </div>
+      )}
+
       {query.isLoading ? (
         <p className="mt-10 flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading applications…
@@ -111,20 +203,70 @@ function VolunteersAdmin() {
         <p className="mt-10 text-sm text-destructive" role="alert">
           Couldn't load applications. Only site admins can view this list.
         </p>
-      ) : rows.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <p className="mt-10 text-sm text-muted-foreground">No applications match this filter.</p>
       ) : (
-        <ul className="mt-8 space-y-4">
-          {rows.map((row) => (
-            <VolunteerCard key={row.id} row={row} />
-          ))}
-        </ul>
+        <>
+          <div className="mt-6 flex items-center gap-2 text-xs text-muted-foreground">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                onChange={toggleAll}
+                aria-label="Select all on page"
+              />
+              Select all on page
+            </label>
+          </div>
+          <ul className="mt-3 space-y-4">
+            {paged.map((row) => (
+              <VolunteerCard
+                key={row.id}
+                row={row}
+                selected={selected.has(row.id)}
+                onToggle={() => toggleOne(row.id)}
+              />
+            ))}
+          </ul>
+
+          <nav className="mt-6 flex items-center justify-between text-xs text-muted-foreground">
+            <span>
+              Page {currentPage} of {totalPages} · {filtered.length} total
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1 hover:text-foreground disabled:opacity-40"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" /> Prev
+              </button>
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1 hover:text-foreground disabled:opacity-40"
+              >
+                Next <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </nav>
+        </>
       )}
     </div>
   );
 }
 
-function VolunteerCard({ row }: { row: VolunteerRow }) {
+function VolunteerCard({
+  row,
+  selected,
+  onToggle,
+}: {
+  row: VolunteerRow;
+  selected: boolean;
+  onToggle: () => void;
+}) {
   const qc = useQueryClient();
   const [status, setStatus] = useState<string>(row.status);
   const [notes, setNotes] = useState<string>(row.notes ?? "");
@@ -155,30 +297,39 @@ function VolunteerCard({ row }: { row: VolunteerRow }) {
   return (
     <li className="rounded-3xl border border-border/60 bg-canvas p-5 shadow-clay-sm">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-editorial text-lg">{row.name}</h3>
-            <span className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${tone}`}>
-              {STATUSES.find((s) => s.value === status)?.label ?? status}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {new Date(row.created_at).toLocaleString()}
-          </p>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            <a href={`mailto:${row.email}`} className="inline-flex items-center gap-1 text-primary hover:underline">
-              <Mail className="h-3.5 w-3.5" aria-hidden="true" /> {row.email}
-            </a>
-            {row.phone && (
-              <a href={`tel:${row.phone}`} className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground">
-                <Phone className="h-3.5 w-3.5" aria-hidden="true" /> {row.phone}
-              </a>
-            )}
-            {row.city && (
-              <span className="inline-flex items-center gap-1 text-muted-foreground">
-                <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> {row.city}
+        <div className="flex items-start gap-3">
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={onToggle}
+            aria-label={`Select ${row.name}`}
+            className="mt-1.5"
+          />
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-editorial text-lg">{row.name}</h3>
+              <span className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${tone}`}>
+                {STATUSES.find((s) => s.value === status)?.label ?? status}
               </span>
-            )}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {new Date(row.created_at).toLocaleString()}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              <a href={`mailto:${row.email}`} className="inline-flex items-center gap-1 text-primary hover:underline">
+                <Mail className="h-3.5 w-3.5" aria-hidden="true" /> {row.email}
+              </a>
+              {row.phone && (
+                <a href={`tel:${row.phone}`} className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground">
+                  <Phone className="h-3.5 w-3.5" aria-hidden="true" /> {row.phone}
+                </a>
+              )}
+              {row.city && (
+                <span className="inline-flex items-center gap-1 text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> {row.city}
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </div>
