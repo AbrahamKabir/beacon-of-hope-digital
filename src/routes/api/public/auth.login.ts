@@ -58,12 +58,12 @@ export const Route = createFileRoute("/api/public/auth/login")({
         // Import server-only admin client inside the handler (never at module scope in a route file).
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-        const logEvent = (
+        const logEvent = async (
           event_type: "login_success" | "login_failure" | "login_blocked",
           user_id?: string | null,
           metadata: Record<string, unknown> = {},
         ) => {
-          void supabaseAdmin.from("security_audit_log").insert({
+          const { error: logErr } = await supabaseAdmin.from("security_audit_log").insert({
             event_type,
             email,
             ip_address: ip,
@@ -71,6 +71,7 @@ export const Route = createFileRoute("/api/public/auth/login")({
             user_id: user_id ?? null,
             metadata: metadata as never,
           });
+          if (logErr) console.error("security_audit_log insert failed", logErr);
         };
 
         // Rate-limit check — combined by IP OR email over the last 15 minutes.
