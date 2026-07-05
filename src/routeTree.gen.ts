@@ -18,9 +18,6 @@ import { Route as DonateRouteImport } from './routes/donate'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as OurWorkIndexRouteImport } from './routes/our-work.index'
-import { Route as OurWorkSchoolRouteImport } from './routes/our-work.school'
-import { Route as OurWorkOldAgeHomeRouteImport } from './routes/our-work.old-age-home'
-import { Route as OurWorkMedicalCenterRouteImport } from './routes/our-work.medical-center'
 
 const VolunteerRoute = VolunteerRouteImport.update({
   id: '/volunteer',
@@ -67,21 +64,6 @@ const OurWorkIndexRoute = OurWorkIndexRouteImport.update({
   path: '/',
   getParentRoute: () => OurWorkRoute,
 } as any)
-const OurWorkSchoolRoute = OurWorkSchoolRouteImport.update({
-  id: '/school',
-  path: '/school',
-  getParentRoute: () => OurWorkRoute,
-} as any)
-const OurWorkOldAgeHomeRoute = OurWorkOldAgeHomeRouteImport.update({
-  id: '/old-age-home',
-  path: '/old-age-home',
-  getParentRoute: () => OurWorkRoute,
-} as any)
-const OurWorkMedicalCenterRoute = OurWorkMedicalCenterRouteImport.update({
-  id: '/medical-center',
-  path: '/medical-center',
-  getParentRoute: () => OurWorkRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -92,9 +74,6 @@ export interface FileRoutesByFullPath {
   '/our-work': typeof OurWorkRouteWithChildren
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
-  '/our-work/medical-center': typeof OurWorkMedicalCenterRoute
-  '/our-work/old-age-home': typeof OurWorkOldAgeHomeRoute
-  '/our-work/school': typeof OurWorkSchoolRoute
   '/our-work/': typeof OurWorkIndexRoute
 }
 export interface FileRoutesByTo {
@@ -105,9 +84,6 @@ export interface FileRoutesByTo {
   '/our-story': typeof OurStoryRoute
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
-  '/our-work/medical-center': typeof OurWorkMedicalCenterRoute
-  '/our-work/old-age-home': typeof OurWorkOldAgeHomeRoute
-  '/our-work/school': typeof OurWorkSchoolRoute
   '/our-work': typeof OurWorkIndexRoute
 }
 export interface FileRoutesById {
@@ -120,9 +96,6 @@ export interface FileRoutesById {
   '/our-work': typeof OurWorkRouteWithChildren
   '/transparency': typeof TransparencyRoute
   '/volunteer': typeof VolunteerRoute
-  '/our-work/medical-center': typeof OurWorkMedicalCenterRoute
-  '/our-work/old-age-home': typeof OurWorkOldAgeHomeRoute
-  '/our-work/school': typeof OurWorkSchoolRoute
   '/our-work/': typeof OurWorkIndexRoute
 }
 export interface FileRouteTypes {
@@ -136,9 +109,6 @@ export interface FileRouteTypes {
     | '/our-work'
     | '/transparency'
     | '/volunteer'
-    | '/our-work/medical-center'
-    | '/our-work/old-age-home'
-    | '/our-work/school'
     | '/our-work/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -149,9 +119,6 @@ export interface FileRouteTypes {
     | '/our-story'
     | '/transparency'
     | '/volunteer'
-    | '/our-work/medical-center'
-    | '/our-work/old-age-home'
-    | '/our-work/school'
     | '/our-work'
   id:
     | '__root__'
@@ -163,9 +130,6 @@ export interface FileRouteTypes {
     | '/our-work'
     | '/transparency'
     | '/volunteer'
-    | '/our-work/medical-center'
-    | '/our-work/old-age-home'
-    | '/our-work/school'
     | '/our-work/'
   fileRoutesById: FileRoutesById
 }
@@ -245,41 +209,14 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OurWorkIndexRouteImport
       parentRoute: typeof OurWorkRoute
     }
-    '/our-work/school': {
-      id: '/our-work/school'
-      path: '/school'
-      fullPath: '/our-work/school'
-      preLoaderRoute: typeof OurWorkSchoolRouteImport
-      parentRoute: typeof OurWorkRoute
-    }
-    '/our-work/old-age-home': {
-      id: '/our-work/old-age-home'
-      path: '/old-age-home'
-      fullPath: '/our-work/old-age-home'
-      preLoaderRoute: typeof OurWorkOldAgeHomeRouteImport
-      parentRoute: typeof OurWorkRoute
-    }
-    '/our-work/medical-center': {
-      id: '/our-work/medical-center'
-      path: '/medical-center'
-      fullPath: '/our-work/medical-center'
-      preLoaderRoute: typeof OurWorkMedicalCenterRouteImport
-      parentRoute: typeof OurWorkRoute
-    }
   }
 }
 
 interface OurWorkRouteChildren {
-  OurWorkMedicalCenterRoute: typeof OurWorkMedicalCenterRoute
-  OurWorkOldAgeHomeRoute: typeof OurWorkOldAgeHomeRoute
-  OurWorkSchoolRoute: typeof OurWorkSchoolRoute
   OurWorkIndexRoute: typeof OurWorkIndexRoute
 }
 
 const OurWorkRouteChildren: OurWorkRouteChildren = {
-  OurWorkMedicalCenterRoute: OurWorkMedicalCenterRoute,
-  OurWorkOldAgeHomeRoute: OurWorkOldAgeHomeRoute,
-  OurWorkSchoolRoute: OurWorkSchoolRoute,
   OurWorkIndexRoute: OurWorkIndexRoute,
 }
 
