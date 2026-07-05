@@ -4,7 +4,7 @@ import { z } from "zod";
 import { Loader2, Mail, Lock, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Container } from "@/components/common/Container";
-import { toast } from "sonner";
+
 
 const searchSchema = z.object({
   redirect: z.string().optional(),
