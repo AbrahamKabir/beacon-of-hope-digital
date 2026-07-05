@@ -13,10 +13,10 @@ BAD_PASS = "not-the-real-password"
 
 
 async def try_login(page):
+    await page.goto(f"{BASE}/auth", wait_until="networkidle")
     await page.fill('input[type=email]', BAD_EMAIL)
     await page.fill('input[type=password]', BAD_PASS)
     await page.click('button[type=submit]')
-    # Wait for the server response to render a message (success or error styled).
     msg = page.locator('p:has-text("Incorrect"), p:has-text("Too many"), p:has-text("Try again")').first
     await msg.wait_for(state="visible", timeout=15_000)
     return (await msg.inner_text()).strip()
