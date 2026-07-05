@@ -6,28 +6,39 @@ export function Field({
   label,
   htmlFor,
   hint,
+  error,
   children,
 }: {
   label: string;
   htmlFor?: string;
   hint?: string;
+  error?: string;
   children: ReactNode;
 }) {
   const fallbackId = useId();
   const id = htmlFor ?? fallbackId;
   const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs uppercase tracking-wider text-muted-foreground">
-        {label}
+      <label htmlFor={id} className="mb-1 flex items-center justify-between text-xs uppercase tracking-wider text-muted-foreground">
+        <span>{label}</span>
       </label>
-      {/* Consumers pass an <input> / <textarea> with id={id}; we surface via context via aria-describedby id */}
       <div>{children}</div>
-      {hint && (
+      {error ? (
+        <p
+          id={errorId}
+          role="alert"
+          className="mt-1 flex items-center gap-1 text-[11px] text-destructive"
+        >
+          <span aria-hidden="true">•</span>
+          {error}
+        </p>
+      ) : hint ? (
         <p id={hintId} className="mt-1 text-[11px] text-muted-foreground">
           {hint}
         </p>
-      )}
+      ) : null}
     </div>
   );
 }

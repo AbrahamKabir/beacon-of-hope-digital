@@ -1,6 +1,14 @@
-import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
+import { createFileRoute, Outlet, Link, useRouterState } from "@tanstack/react-router";
+import { motion, AnimatePresence } from "motion/react";
 import { Container } from "@/components/common/Container";
-import { LayoutDashboard, Mail, HandHeart, Image as ImageIcon, ArrowLeft, FileText } from "lucide-react";
+import {
+  LayoutDashboard,
+  Mail,
+  HandHeart,
+  Image as ImageIcon,
+  ArrowLeft,
+  FileText,
+} from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -21,35 +29,58 @@ const nav = [
 ];
 
 function AdminLayout() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+
   return (
     <section className="min-h-[80vh] pb-16 pt-10">
       <Container>
         <Link
           to="/"
-          className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.22em] text-muted-foreground transition hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back to site
         </Link>
+
         <nav
           aria-label="Admin sections"
-          className="mt-6 flex flex-wrap gap-2 border-b border-border/60 pb-3"
+          className="mt-6 flex flex-wrap gap-1 border-b border-border/60 pb-3"
         >
-          {nav.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              activeOptions={{ exact: n.exact }}
-              className="inline-flex items-center gap-2 rounded-full border border-transparent px-4 py-1.5 text-sm text-muted-foreground transition hover:border-border hover:text-foreground data-[status=active]:border-primary/40 data-[status=active]:bg-primary/5 data-[status=active]:text-primary"
-              activeProps={{ "data-status": "active" }}
-            >
-              <n.icon className="h-3.5 w-3.5" aria-hidden="true" />
-              {n.label}
-            </Link>
-          ))}
+          {nav.map((n) => {
+            const active = n.exact ? path === n.to : path.startsWith(n.to);
+            return (
+              <Link
+                key={n.to}
+                to={n.to}
+                className="relative inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm text-muted-foreground transition hover:text-foreground data-[active]:text-primary"
+                data-active={active || undefined}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="admin-nav-pill"
+                    className="absolute inset-0 rounded-full bg-primary/10 ring-1 ring-primary/30"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    aria-hidden="true"
+                  />
+                )}
+                <n.icon className="relative h-3.5 w-3.5" aria-hidden="true" />
+                <span className="relative">{n.label}</span>
+              </Link>
+            );
+          })}
         </nav>
-        <div className="mt-8">
-          <Outlet />
-        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={path}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: [0.22, 0.9, 0.3, 1] }}
+            className="mt-8"
+          >
+            <Outlet />
+          </motion.div>
+        </AnimatePresence>
       </Container>
     </section>
   );

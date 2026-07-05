@@ -15,6 +15,7 @@ import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SkipLink } from "@/components/layout/SkipLink";
+import { Toaster } from "@/components/ui/sonner";
 
 const SITE_NAME = "Abdul Ali Shebashram";
 const SITE_DESC =
@@ -170,6 +171,7 @@ function RootComponent() {
           <Outlet />
         </main>
         <SiteFooter />
+        <Toaster position="bottom-right" richColors closeButton />
       </LanguageProvider>
     </QueryClientProvider>
   );
