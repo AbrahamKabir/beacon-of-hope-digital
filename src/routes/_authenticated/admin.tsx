@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
 import { Container } from "@/components/common/Container";
-import { LayoutDashboard, Mail, HandHeart, Image as ImageIcon, ArrowLeft } from "lucide-react";
+import { LayoutDashboard, Mail, HandHeart, Image as ImageIcon, ArrowLeft, FileText } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -14,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 const nav = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
+  { to: "/admin/content", label: "Content", icon: FileText },
   { to: "/admin/contacts", label: "Contacts", icon: Mail },
   { to: "/admin/volunteers", label: "Volunteers", icon: HandHeart },
   { to: "/admin/media", label: "Media", icon: ImageIcon },

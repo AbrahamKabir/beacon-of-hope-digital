@@ -30,9 +30,17 @@ import { Route as ApiPublicVolunteerRouteImport } from './routes/api/public/volu
 import { Route as ApiPublicContactRouteImport } from './routes/api/public/contact'
 import { Route as AuthenticatedAdminVolunteersRouteImport } from './routes/_authenticated/admin.volunteers'
 import { Route as AuthenticatedAdminMediaRouteImport } from './routes/_authenticated/admin.media'
+import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminContactsRouteImport } from './routes/_authenticated/admin.contacts'
+import { Route as AuthenticatedAdminContentIndexRouteImport } from './routes/_authenticated/admin.content.index'
 import { Route as ApiPublicMediaSplatRouteImport } from './routes/api/public/media.$'
 import { Route as ApiPublicAuthLoginRouteImport } from './routes/api/public/auth.login'
+import { Route as AuthenticatedAdminContentSectionsRouteImport } from './routes/_authenticated/admin.content.sections'
+import { Route as AuthenticatedAdminContentProgramsRouteImport } from './routes/_authenticated/admin.content.programs'
+import { Route as AuthenticatedAdminContentNewsRouteImport } from './routes/_authenticated/admin.content.news'
+import { Route as AuthenticatedAdminContentMetricsRouteImport } from './routes/_authenticated/admin.content.metrics'
+import { Route as AuthenticatedAdminContentHeroRouteImport } from './routes/_authenticated/admin.content.hero'
+import { Route as AuthenticatedAdminContentFounderRouteImport } from './routes/_authenticated/admin.content.founder'
 
 const VolunteerRoute = VolunteerRouteImport.update({
   id: '/volunteer',
@@ -139,11 +147,23 @@ const AuthenticatedAdminMediaRoute = AuthenticatedAdminMediaRouteImport.update({
   path: '/media',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminContentRoute =
+  AuthenticatedAdminContentRouteImport.update({
+    id: '/content',
+    path: '/content',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminContactsRoute =
   AuthenticatedAdminContactsRouteImport.update({
     id: '/contacts',
     path: '/contacts',
     getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminContentIndexRoute =
+  AuthenticatedAdminContentIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
   } as any)
 const ApiPublicMediaSplatRoute = ApiPublicMediaSplatRouteImport.update({
   id: '/api/public/media/$',
@@ -155,6 +175,42 @@ const ApiPublicAuthLoginRoute = ApiPublicAuthLoginRouteImport.update({
   path: '/api/public/auth/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminContentSectionsRoute =
+  AuthenticatedAdminContentSectionsRouteImport.update({
+    id: '/sections',
+    path: '/sections',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
+  } as any)
+const AuthenticatedAdminContentProgramsRoute =
+  AuthenticatedAdminContentProgramsRouteImport.update({
+    id: '/programs',
+    path: '/programs',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
+  } as any)
+const AuthenticatedAdminContentNewsRoute =
+  AuthenticatedAdminContentNewsRouteImport.update({
+    id: '/news',
+    path: '/news',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
+  } as any)
+const AuthenticatedAdminContentMetricsRoute =
+  AuthenticatedAdminContentMetricsRouteImport.update({
+    id: '/metrics',
+    path: '/metrics',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
+  } as any)
+const AuthenticatedAdminContentHeroRoute =
+  AuthenticatedAdminContentHeroRouteImport.update({
+    id: '/hero',
+    path: '/hero',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
+  } as any)
+const AuthenticatedAdminContentFounderRoute =
+  AuthenticatedAdminContentFounderRouteImport.update({
+    id: '/founder',
+    path: '/founder',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -173,13 +229,21 @@ export interface FileRoutesByFullPath {
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work/': typeof OurWorkIndexRoute
   '/admin/contacts': typeof AuthenticatedAdminContactsRoute
+  '/admin/content': typeof AuthenticatedAdminContentRouteWithChildren
   '/admin/media': typeof AuthenticatedAdminMediaRoute
   '/admin/volunteers': typeof AuthenticatedAdminVolunteersRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/admin/content/founder': typeof AuthenticatedAdminContentFounderRoute
+  '/admin/content/hero': typeof AuthenticatedAdminContentHeroRoute
+  '/admin/content/metrics': typeof AuthenticatedAdminContentMetricsRoute
+  '/admin/content/news': typeof AuthenticatedAdminContentNewsRoute
+  '/admin/content/programs': typeof AuthenticatedAdminContentProgramsRoute
+  '/admin/content/sections': typeof AuthenticatedAdminContentSectionsRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
+  '/admin/content/': typeof AuthenticatedAdminContentIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -201,8 +265,15 @@ export interface FileRoutesByTo {
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/admin/content/founder': typeof AuthenticatedAdminContentFounderRoute
+  '/admin/content/hero': typeof AuthenticatedAdminContentHeroRoute
+  '/admin/content/metrics': typeof AuthenticatedAdminContentMetricsRoute
+  '/admin/content/news': typeof AuthenticatedAdminContentNewsRoute
+  '/admin/content/programs': typeof AuthenticatedAdminContentProgramsRoute
+  '/admin/content/sections': typeof AuthenticatedAdminContentSectionsRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
+  '/admin/content': typeof AuthenticatedAdminContentIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -223,13 +294,21 @@ export interface FileRoutesById {
   '/our-work/$slug': typeof OurWorkSlugRoute
   '/our-work/': typeof OurWorkIndexRoute
   '/_authenticated/admin/contacts': typeof AuthenticatedAdminContactsRoute
+  '/_authenticated/admin/content': typeof AuthenticatedAdminContentRouteWithChildren
   '/_authenticated/admin/media': typeof AuthenticatedAdminMediaRoute
   '/_authenticated/admin/volunteers': typeof AuthenticatedAdminVolunteersRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/admin/content/founder': typeof AuthenticatedAdminContentFounderRoute
+  '/_authenticated/admin/content/hero': typeof AuthenticatedAdminContentHeroRoute
+  '/_authenticated/admin/content/metrics': typeof AuthenticatedAdminContentMetricsRoute
+  '/_authenticated/admin/content/news': typeof AuthenticatedAdminContentNewsRoute
+  '/_authenticated/admin/content/programs': typeof AuthenticatedAdminContentProgramsRoute
+  '/_authenticated/admin/content/sections': typeof AuthenticatedAdminContentSectionsRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
+  '/_authenticated/admin/content/': typeof AuthenticatedAdminContentIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -250,13 +329,21 @@ export interface FileRouteTypes {
     | '/our-work/$slug'
     | '/our-work/'
     | '/admin/contacts'
+    | '/admin/content'
     | '/admin/media'
     | '/admin/volunteers'
     | '/api/public/contact'
     | '/api/public/volunteer'
     | '/admin/'
+    | '/admin/content/founder'
+    | '/admin/content/hero'
+    | '/admin/content/metrics'
+    | '/admin/content/news'
+    | '/admin/content/programs'
+    | '/admin/content/sections'
     | '/api/public/auth/login'
     | '/api/public/media/$'
+    | '/admin/content/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -278,8 +365,15 @@ export interface FileRouteTypes {
     | '/api/public/contact'
     | '/api/public/volunteer'
     | '/admin'
+    | '/admin/content/founder'
+    | '/admin/content/hero'
+    | '/admin/content/metrics'
+    | '/admin/content/news'
+    | '/admin/content/programs'
+    | '/admin/content/sections'
     | '/api/public/auth/login'
     | '/api/public/media/$'
+    | '/admin/content'
   id:
     | '__root__'
     | '/'
@@ -299,13 +393,21 @@ export interface FileRouteTypes {
     | '/our-work/$slug'
     | '/our-work/'
     | '/_authenticated/admin/contacts'
+    | '/_authenticated/admin/content'
     | '/_authenticated/admin/media'
     | '/_authenticated/admin/volunteers'
     | '/api/public/contact'
     | '/api/public/volunteer'
     | '/_authenticated/admin/'
+    | '/_authenticated/admin/content/founder'
+    | '/_authenticated/admin/content/hero'
+    | '/_authenticated/admin/content/metrics'
+    | '/_authenticated/admin/content/news'
+    | '/_authenticated/admin/content/programs'
+    | '/_authenticated/admin/content/sections'
     | '/api/public/auth/login'
     | '/api/public/media/$'
+    | '/_authenticated/admin/content/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -476,12 +578,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminMediaRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/content': {
+      id: '/_authenticated/admin/content'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AuthenticatedAdminContentRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/contacts': {
       id: '/_authenticated/admin/contacts'
       path: '/contacts'
       fullPath: '/admin/contacts'
       preLoaderRoute: typeof AuthenticatedAdminContactsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/content/': {
+      id: '/_authenticated/admin/content/'
+      path: '/'
+      fullPath: '/admin/content/'
+      preLoaderRoute: typeof AuthenticatedAdminContentIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminContentRoute
     }
     '/api/public/media/$': {
       id: '/api/public/media/$'
@@ -497,11 +613,84 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAuthLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/content/sections': {
+      id: '/_authenticated/admin/content/sections'
+      path: '/sections'
+      fullPath: '/admin/content/sections'
+      preLoaderRoute: typeof AuthenticatedAdminContentSectionsRouteImport
+      parentRoute: typeof AuthenticatedAdminContentRoute
+    }
+    '/_authenticated/admin/content/programs': {
+      id: '/_authenticated/admin/content/programs'
+      path: '/programs'
+      fullPath: '/admin/content/programs'
+      preLoaderRoute: typeof AuthenticatedAdminContentProgramsRouteImport
+      parentRoute: typeof AuthenticatedAdminContentRoute
+    }
+    '/_authenticated/admin/content/news': {
+      id: '/_authenticated/admin/content/news'
+      path: '/news'
+      fullPath: '/admin/content/news'
+      preLoaderRoute: typeof AuthenticatedAdminContentNewsRouteImport
+      parentRoute: typeof AuthenticatedAdminContentRoute
+    }
+    '/_authenticated/admin/content/metrics': {
+      id: '/_authenticated/admin/content/metrics'
+      path: '/metrics'
+      fullPath: '/admin/content/metrics'
+      preLoaderRoute: typeof AuthenticatedAdminContentMetricsRouteImport
+      parentRoute: typeof AuthenticatedAdminContentRoute
+    }
+    '/_authenticated/admin/content/hero': {
+      id: '/_authenticated/admin/content/hero'
+      path: '/hero'
+      fullPath: '/admin/content/hero'
+      preLoaderRoute: typeof AuthenticatedAdminContentHeroRouteImport
+      parentRoute: typeof AuthenticatedAdminContentRoute
+    }
+    '/_authenticated/admin/content/founder': {
+      id: '/_authenticated/admin/content/founder'
+      path: '/founder'
+      fullPath: '/admin/content/founder'
+      preLoaderRoute: typeof AuthenticatedAdminContentFounderRouteImport
+      parentRoute: typeof AuthenticatedAdminContentRoute
+    }
   }
 }
 
+interface AuthenticatedAdminContentRouteChildren {
+  AuthenticatedAdminContentFounderRoute: typeof AuthenticatedAdminContentFounderRoute
+  AuthenticatedAdminContentHeroRoute: typeof AuthenticatedAdminContentHeroRoute
+  AuthenticatedAdminContentMetricsRoute: typeof AuthenticatedAdminContentMetricsRoute
+  AuthenticatedAdminContentNewsRoute: typeof AuthenticatedAdminContentNewsRoute
+  AuthenticatedAdminContentProgramsRoute: typeof AuthenticatedAdminContentProgramsRoute
+  AuthenticatedAdminContentSectionsRoute: typeof AuthenticatedAdminContentSectionsRoute
+  AuthenticatedAdminContentIndexRoute: typeof AuthenticatedAdminContentIndexRoute
+}
+
+const AuthenticatedAdminContentRouteChildren: AuthenticatedAdminContentRouteChildren =
+  {
+    AuthenticatedAdminContentFounderRoute:
+      AuthenticatedAdminContentFounderRoute,
+    AuthenticatedAdminContentHeroRoute: AuthenticatedAdminContentHeroRoute,
+    AuthenticatedAdminContentMetricsRoute:
+      AuthenticatedAdminContentMetricsRoute,
+    AuthenticatedAdminContentNewsRoute: AuthenticatedAdminContentNewsRoute,
+    AuthenticatedAdminContentProgramsRoute:
+      AuthenticatedAdminContentProgramsRoute,
+    AuthenticatedAdminContentSectionsRoute:
+      AuthenticatedAdminContentSectionsRoute,
+    AuthenticatedAdminContentIndexRoute: AuthenticatedAdminContentIndexRoute,
+  }
+
+const AuthenticatedAdminContentRouteWithChildren =
+  AuthenticatedAdminContentRoute._addFileChildren(
+    AuthenticatedAdminContentRouteChildren,
+  )
+
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminContactsRoute: typeof AuthenticatedAdminContactsRoute
+  AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRouteWithChildren
   AuthenticatedAdminMediaRoute: typeof AuthenticatedAdminMediaRoute
   AuthenticatedAdminVolunteersRoute: typeof AuthenticatedAdminVolunteersRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -509,6 +698,7 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminContactsRoute: AuthenticatedAdminContactsRoute,
+  AuthenticatedAdminContentRoute: AuthenticatedAdminContentRouteWithChildren,
   AuthenticatedAdminMediaRoute: AuthenticatedAdminMediaRoute,
   AuthenticatedAdminVolunteersRoute: AuthenticatedAdminVolunteersRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,

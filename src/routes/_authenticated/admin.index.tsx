@@ -15,12 +15,12 @@ function AdminDashboard() {
   const { user } = Route.useRouteContext();
 
   const tiles = [
+    { icon: FileText, label: "CMS content", to: "/admin/content", desc: "Edit hero, sections, metrics, founder, programs, news." },
     { icon: Mail, label: "Contact submissions", to: "/admin/contacts", desc: "Review inquiries, update status, add notes." },
     { icon: HandHeart, label: "Volunteer applications", to: "/admin/volunteers", desc: "Track applicants and interview status." },
     { icon: ImageIcon, label: "Media library", to: "/admin/media", desc: "Upload and organize images for CMS pages." },
-    { icon: Newspaper, label: "News posts", to: "/news", desc: "Publish and update announcements." },
-    { icon: FileText, label: "Programs", to: "/our-work", desc: "Manage the three-wing program content." },
-    { icon: Users, label: "Team", to: "/our-story", desc: "Update the founder and team story." },
+    { icon: Newspaper, label: "News posts", to: "/admin/content/news", desc: "Publish and update announcements." },
+    { icon: Users, label: "Founder", to: "/admin/content/founder", desc: "Update the founder profile and bio." },
   ];
 
   return (
