@@ -336,6 +336,7 @@ function AuthPage() {
                   {label}
                   <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden="true" />
                 </>
+              )}
             </button>
           </form>
 
