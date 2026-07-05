@@ -10,7 +10,22 @@ import { useState } from "react";
 
 export function SiteFooter() {
   const { t, dict } = useTranslation();
+  const navigate = useNavigate();
+  const { session, loading } = useSession();
+  const [signingOut, setSigningOut] = useState(false);
   const year = new Date().getFullYear();
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await supabase.auth.signOut();
+      navigate({ to: "/", replace: true });
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+
 
   const explore: { to: string; label: string }[] = [
     { to: "/our-story", label: t("nav.ourStory") },
