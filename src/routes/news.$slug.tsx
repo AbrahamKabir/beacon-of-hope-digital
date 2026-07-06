@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { Container } from "@/components/common/Container";
+import { SmartImage } from "@/components/common/SmartImage";
 import { queryOptions } from "@tanstack/react-query";
 import { getNewsPosts } from "@/lib/content.functions";
 
