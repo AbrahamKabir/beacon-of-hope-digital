@@ -2,10 +2,13 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Container } from "@/components/common/Container";
 import { Logo } from "@/components/brand/Logo";
 import { useTranslation } from "@/i18n/LanguageProvider";
-import { Facebook, Instagram, Youtube, Mail, Phone, MessageCircle, LogIn, LogOut, Loader2 } from "lucide-react";
+import { Facebook, Instagram, Youtube, Linkedin, Twitter, Mail, Phone, MessageCircle, LogIn, LogOut, Loader2 } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { siteSettingsQueryOptions } from "@/lib/site-settings.queries";
+
 
 
 export function SiteFooter() {
