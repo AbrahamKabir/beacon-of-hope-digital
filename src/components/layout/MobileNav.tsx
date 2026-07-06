@@ -5,6 +5,7 @@ import { useTranslation } from "@/i18n/LanguageProvider";
 import { LanguageToggle } from "./LanguageToggle";
 import { CtaLink } from "@/components/common/CtaButton";
 import { Logo } from "@/components/brand/Logo";
+import { AccessibilityMenu } from "./AccessibilityMenu";
 
 interface Props {
   open: boolean;
@@ -56,19 +57,19 @@ export function MobileNav({ open, onOpenChange }: Props) {
               key={item.to}
               to={item.to}
               onClick={close}
-              className="rounded-2xl px-4 py-3 text-base font-medium text-foreground/85 hover:bg-alabaster [&.active]:bg-alabaster [&.active]:text-foreground"
+              className="min-h-11 rounded-2xl px-4 py-3 text-base font-medium text-foreground/85 transition-colors hover:bg-alabaster active:bg-alabaster/80 [&.active]:bg-alabaster [&.active]:text-foreground"
               activeProps={{ className: "active" }}
             >
               {item.label}
             </Link>
           ))}
         </nav>
-        <div className="mt-auto flex flex-col gap-3 border-t border-border/50 p-4">
+        <div className="mt-auto flex flex-col gap-3 border-t border-border/50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <LanguageToggle />
           <CtaLink to="/donate" variant="donate">
             {t("nav.donate")}
           </CtaLink>
-
+          <AccessibilityMenu />
         </div>
       </SheetContent>
     </Sheet>
