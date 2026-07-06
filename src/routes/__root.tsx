@@ -167,18 +167,20 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LanguageProvider>
-        <SkipLink />
-        <SiteHeader />
-        <main id="main" className="pt-24 sm:pt-28">
-          <PageTransition>
-            <Outlet />
-          </PageTransition>
-        </main>
-        <SiteFooter />
+      <A11yProvider>
+        <LanguageProvider>
+          <SkipLink />
+          <SiteHeader />
+          <main id="main" className="pt-24 sm:pt-28">
+            <PageTransition>
+              <Outlet />
+            </PageTransition>
+          </main>
+          <SiteFooter />
 
-        <Toaster position="bottom-right" richColors closeButton />
-      </LanguageProvider>
+          <Toaster position="bottom-right" richColors closeButton />
+        </LanguageProvider>
+      </A11yProvider>
     </QueryClientProvider>
   );
 }
