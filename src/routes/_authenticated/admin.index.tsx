@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { LayoutDashboard, FileText, Users, Newspaper, Mail, HandHeart, Image as ImageIcon } from "lucide-react";
+import { LayoutDashboard, FileText, Users, Newspaper, Mail, HandHeart, Image as ImageIcon, ShieldCheck, FileClock } from "lucide-react";
+import { useIsAdmin } from "@/hooks/use-roles";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({
