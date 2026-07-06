@@ -75,11 +75,12 @@ function OurStory() {
               {s.media_url ? (
                 <div className="md:col-span-6">
                   <div className="overflow-hidden rounded-3xl shadow-clay-sm">
-                    <img
+                    <SmartImage
                       src={s.media_url}
                       alt={s.media_alt ?? ""}
-                      className="h-full w-full object-cover"
-                      loading="lazy"
+                      priority={i === 0}
+                      aspectClassName="aspect-[4/3]"
+                      sizes="(min-width: 768px) 50vw, 100vw"
                     />
                   </div>
                 </div>
