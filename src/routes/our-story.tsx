@@ -3,26 +3,23 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Container } from "@/components/common/Container";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { pageSectionsQueryOptions } from "@/lib/content.queries";
+import { buildSeoHead, loadSeo } from "@/lib/seo-head";
 
 export const Route = createFileRoute("/our-story")({
-  loader: ({ context }) =>
-    context.queryClient.ensureQueryData(pageSectionsQueryOptions("our-story")),
-  head: () => ({
-    meta: [
-      { title: "Our Story — Abdul Ali Shebashram" },
-      {
-        name: "description",
-        content:
-          "The history of Abdul Ali Shebashram — a philanthropic trust founded by Dr. Md. Shajahan Kabir in Manikganj, Bangladesh, honoring the memory of Haji Abdul Ali.",
-      },
-      { property: "og:title", content: "Our Story — Abdul Ali Shebashram" },
-      {
-        property: "og:description",
-        content:
-          "The founder's vision, the campus built in 2011, and the humanitarian trust that began operations in 2016.",
-      },
-    ],
-  }),
+  loader: async ({ context }) => {
+    const [seo] = await Promise.all([
+      loadSeo(context.queryClient, "/our-story"),
+      context.queryClient.ensureQueryData(pageSectionsQueryOptions("our-story")),
+    ]);
+    return { seo };
+  },
+  head: ({ loaderData }) =>
+    buildSeoHead(loaderData?.seo, {
+      title: "Our Story — Abdul Ali Shebashram",
+      description:
+        "The history of Abdul Ali Shebashram — a philanthropic trust founded by Dr. Md. Shajahan Kabir in Manikganj, Bangladesh, honoring the memory of Haji Abdul Ali.",
+      path: "/our-story",
+    }),
   component: OurStory,
   errorComponent: ({ error }) => (
     <Container className="py-24">
