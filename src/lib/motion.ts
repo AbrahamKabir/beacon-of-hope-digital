@@ -15,10 +15,17 @@ export function usePrefersReducedMotion(): boolean {
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => setReduced(mq.matches);
-    onChange();
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    const root = document.documentElement;
+    const check = () =>
+      setReduced(mq.matches || root.classList.contains("a11y-reduced-motion"));
+    check();
+    mq.addEventListener("change", check);
+    const observer = new MutationObserver(check);
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => {
+      mq.removeEventListener("change", check);
+      observer.disconnect();
+    };
   }, []);
   return reduced;
 }
