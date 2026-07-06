@@ -82,7 +82,7 @@ function AdminLayout() {
               className="mt-6 flex flex-wrap gap-1 border-b border-border/60 pb-3"
             >
               {nav.map((n) => {
-                const active = n.exact ? path === n.to : path.startsWith(n.to);
+                const active = "exact" in n && n.exact ? path === n.to : path.startsWith(n.to);
                 return (
                   <Link
                     key={n.to}
