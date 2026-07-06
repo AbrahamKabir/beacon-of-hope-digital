@@ -301,8 +301,10 @@ export type Database = {
           id: string
           mime_type: string | null
           public_url: string
+          section: string | null
           size_bytes: number | null
           storage_path: string
+          tags: string[]
           updated_at: string
           uploaded_by: string | null
         }
@@ -313,8 +315,10 @@ export type Database = {
           id?: string
           mime_type?: string | null
           public_url: string
+          section?: string | null
           size_bytes?: number | null
           storage_path: string
+          tags?: string[]
           updated_at?: string
           uploaded_by?: string | null
         }
@@ -325,8 +329,10 @@ export type Database = {
           id?: string
           mime_type?: string | null
           public_url?: string
+          section?: string | null
           size_bytes?: number | null
           storage_path?: string
+          tags?: string[]
           updated_at?: string
           uploaded_by?: string | null
         }
