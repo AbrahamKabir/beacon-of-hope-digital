@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/common/Container";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { programsQueryOptions } from "@/lib/content.queries";
+import { useSeoOverride } from "@/lib/use-seo-override";
 
 export const Route = createFileRoute("/our-work/")({
   loader: ({ context }) =>
