@@ -6,6 +6,7 @@ import { Container } from "@/components/common/Container";
 import { supabase } from "@/integrations/supabase/client";
 import { useLocalized } from "@/lib/localize";
 import { useScrollReveal } from "@/lib/motion";
+import { buildSeoHead, loadSeo } from "@/lib/seo-head";
 
 type Album = {
   id: string;
