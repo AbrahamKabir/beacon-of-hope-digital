@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
-import { Loader2, FileClock, ArrowLeft, Filter } from "lucide-react";
+import { Loader2, FileClock, ArrowLeft, Filter, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsAdmin } from "@/hooks/use-roles";
 
