@@ -62,8 +62,10 @@ export interface FounderProfile {
 export interface HomeContent {
   slides: HeroSlide[];
   sections: Record<string, HomeSection>;
+  sectionOrder: string[];
   metrics: ImpactMetric[];
   founder: FounderProfile | null;
+  testimonials: Testimonial[];
 }
 
 function serverClient() {
