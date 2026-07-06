@@ -41,6 +41,8 @@ function formatDate(iso: string) {
 
 function NewsPage() {
   const { data: posts } = useSuspenseQuery(newsPostsQueryOptions);
+  useSeoOverride("/news");
+
 
   return (
     <section className="pb-24">
