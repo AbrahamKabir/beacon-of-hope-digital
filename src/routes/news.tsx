@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Container } from "@/components/common/Container";
+import { SmartImage } from "@/components/common/SmartImage";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { newsPostsQueryOptions } from "@/lib/content.queries";
 import { useSeoOverride } from "@/lib/use-seo-override";
