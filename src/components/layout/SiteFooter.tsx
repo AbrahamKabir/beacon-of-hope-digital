@@ -41,11 +41,13 @@ export function SiteFooter() {
     { to: "/our-work/old-age-home", label: t("nav.oldAgeHome") },
     { to: "/our-work/medical-center", label: t("nav.medicalCenter") },
     { to: "/our-work/school", label: t("nav.school") },
+    { to: "/gallery", label: "Gallery" },
     { to: "/volunteer", label: t("nav.volunteer") },
     { to: "/news", label: t("nav.news") },
     { to: "/transparency", label: t("nav.transparency") },
     { to: "/contact", label: t("nav.contact") },
   ];
+
 
   return (
     <footer className="mt-24 border-t border-border/60 bg-alabaster/70">
