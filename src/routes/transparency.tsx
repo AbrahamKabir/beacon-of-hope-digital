@@ -7,32 +7,24 @@ import {
   annualReportsQueryOptions,
   pageSectionsQueryOptions,
 } from "@/lib/content.queries";
+import { buildSeoHead, loadSeo } from "@/lib/seo-head";
 
 export const Route = createFileRoute("/transparency")({
   loader: async ({ context }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData(
-        pageSectionsQueryOptions("transparency"),
-      ),
+    const [seo] = await Promise.all([
+      loadSeo(context.queryClient, "/transparency"),
+      context.queryClient.ensureQueryData(pageSectionsQueryOptions("transparency")),
       context.queryClient.ensureQueryData(annualReportsQueryOptions),
     ]);
+    return { seo };
   },
-  head: () => ({
-    meta: [
-      { title: "Transparency — Abdul Ali Shebashram" },
-      {
-        name: "description",
-        content:
-          "Annual reports, financial statements, and an honest account of how donations to Abdul Ali Shebashram are allocated.",
-      },
-      { property: "og:title", content: "Transparency — Abdul Ali Shebashram" },
-      {
-        property: "og:description",
-        content:
-          "Downloadable annual reports and a plain-spoken account of how every donation is used.",
-      },
-    ],
-  }),
+  head: ({ loaderData }) =>
+    buildSeoHead(loaderData?.seo, {
+      title: "Transparency — Abdul Ali Shebashram",
+      description:
+        "Annual reports, financial statements, and an honest account of how donations to Abdul Ali Shebashram are allocated.",
+      path: "/transparency",
+    }),
   component: TransparencyPage,
 });
 

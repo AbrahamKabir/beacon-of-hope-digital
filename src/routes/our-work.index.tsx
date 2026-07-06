@@ -5,26 +5,23 @@ import { Container } from "@/components/common/Container";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { programsQueryOptions } from "@/lib/content.queries";
 import { useSeoOverride } from "@/lib/use-seo-override";
+import { buildSeoHead, loadSeo } from "@/lib/seo-head";
 
 export const Route = createFileRoute("/our-work/")({
-  loader: ({ context }) =>
-    context.queryClient.ensureQueryData(programsQueryOptions),
-  head: () => ({
-    meta: [
-      { title: "Our Work — Abdul Ali Shebashram" },
-      {
-        name: "description",
-        content:
-          "Three interconnected wings of service: an old age home, a medical center, and a school for underprivileged learners in Manikganj, Bangladesh.",
-      },
-      { property: "og:title", content: "Our Work — Abdul Ali Shebashram" },
-      {
-        property: "og:description",
-        content:
-          "Elder care, free healthcare, and free education — the three wings of Abdul Ali Shebashram.",
-      },
-    ],
-  }),
+  loader: async ({ context }) => {
+    const [seo] = await Promise.all([
+      loadSeo(context.queryClient, "/our-work"),
+      context.queryClient.ensureQueryData(programsQueryOptions),
+    ]);
+    return { seo };
+  },
+  head: ({ loaderData }) =>
+    buildSeoHead(loaderData?.seo, {
+      title: "Our Work — Abdul Ali Shebashram",
+      description:
+        "Three interconnected wings of service: an old age home, a medical center, and a school for underprivileged learners in Manikganj, Bangladesh.",
+      path: "/our-work",
+    }),
   component: OurWorkIndex,
   errorComponent: ({ error }) => (
     <Container className="py-24">

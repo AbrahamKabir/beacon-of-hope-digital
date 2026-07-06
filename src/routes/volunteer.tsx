@@ -3,6 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { Loader2, Send, CheckCircle2, Heart } from "lucide-react";
 import { Container } from "@/components/common/Container";
+import { buildSeoHead, loadSeo } from "@/lib/seo-head";
 
 const INTERESTS = [
   { id: "old_age_home", label: "Old Age Home" },
@@ -46,22 +47,16 @@ const initial: FormState = {
 };
 
 export const Route = createFileRoute("/volunteer")({
-  head: () => ({
-    meta: [
-      { title: "Volunteer — Abdul Ali Shebashram" },
-      {
-        name: "description",
-        content:
-          "Contribute your time to elder care, teaching, healthcare outreach, or fundraising with Abdul Ali Shebashram.",
-      },
-      { property: "og:title", content: "Volunteer — Abdul Ali Shebashram" },
-      {
-        property: "og:description",
-        content:
-          "Join us as a teacher, healthcare volunteer, community organizer, or fundraiser.",
-      },
-    ],
+  loader: async ({ context }) => ({
+    seo: await loadSeo(context.queryClient, "/volunteer"),
   }),
+  head: ({ loaderData }) =>
+    buildSeoHead(loaderData?.seo, {
+      title: "Volunteer — Abdul Ali Shebashram",
+      description:
+        "Contribute your time to elder care, teaching, healthcare outreach, or fundraising with Abdul Ali Shebashram.",
+      path: "/volunteer",
+    }),
   component: VolunteerPage,
 });
 

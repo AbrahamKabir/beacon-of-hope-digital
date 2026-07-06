@@ -6,6 +6,7 @@ import { Container } from "@/components/common/Container";
 import { supabase } from "@/integrations/supabase/client";
 import { useLocalized } from "@/lib/localize";
 import { useScrollReveal } from "@/lib/motion";
+import { buildSeoHead, loadSeo } from "@/lib/seo-head";
 
 type Album = {
   id: string;
@@ -32,16 +33,20 @@ const galleryQueryOptions = queryOptions({
 });
 
 export const Route = createFileRoute("/gallery")({
-  head: () => ({
-    meta: [
-      { title: "Gallery — Abdul Ali Shebashram" },
-      { name: "description", content: "Photographs and videos from our campus, residents, students, and volunteers." },
-      { property: "og:title", content: "Gallery — Abdul Ali Shebashram" },
-      { property: "og:url", content: "/gallery" },
-    ],
-    links: [{ rel: "canonical", href: "/gallery" }],
-  }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(galleryQueryOptions),
+  loader: async ({ context }) => {
+    const [seo] = await Promise.all([
+      loadSeo(context.queryClient, "/gallery"),
+      context.queryClient.ensureQueryData(galleryQueryOptions),
+    ]);
+    return { seo };
+  },
+  head: ({ loaderData }) =>
+    buildSeoHead(loaderData?.seo, {
+      title: "Gallery — Abdul Ali Shebashram",
+      description:
+        "Photographs and videos from our campus, residents, students, and volunteers.",
+      path: "/gallery",
+    }),
   component: GalleryPage,
   errorComponent: ({ error }) => (
     <div role="alert" className="p-10 text-sm text-destructive">
