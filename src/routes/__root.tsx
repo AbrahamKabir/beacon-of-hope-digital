@@ -170,9 +170,12 @@ function RootComponent() {
         <SkipLink />
         <SiteHeader />
         <main id="main" className="pt-24 sm:pt-28">
-          <Outlet />
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
         </main>
         <SiteFooter />
+
         <Toaster position="bottom-right" richColors closeButton />
       </LanguageProvider>
     </QueryClientProvider>
