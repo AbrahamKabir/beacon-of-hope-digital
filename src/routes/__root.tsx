@@ -15,7 +15,9 @@ import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SkipLink } from "@/components/layout/SkipLink";
+import { PageTransition } from "@/components/layout/PageTransition";
 import { Toaster } from "@/components/ui/sonner";
+
 
 const SITE_NAME = "Abdul Ali Shebashram";
 const SITE_DESC =
