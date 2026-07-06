@@ -14,6 +14,7 @@ import {
   Images,
   Settings,
   Search,
+  FileBarChart,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/content")({
