@@ -3,6 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { Images } from "lucide-react";
 import { Container } from "@/components/common/Container";
+import { SmartImage } from "@/components/common/SmartImage";
 import { supabase } from "@/integrations/supabase/client";
 import { useLocalized } from "@/lib/localize";
 import { useScrollReveal } from "@/lib/motion";
