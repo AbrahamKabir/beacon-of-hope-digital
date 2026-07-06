@@ -92,28 +92,31 @@ export function SiteFooter() {
                 {t("footer.getInTouch")}
               </h3>
               <ul className="flex flex-col gap-2 text-sm text-foreground/80">
-                <li className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                  <a href="tel:+8801000000000" className="hover:text-foreground">+880 1000 000000</a>
-                </li>
-                <li className="flex items-center gap-2">
-                  <MessageCircle className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                  <a
-                    href="https://wa.me/8801000000000"
-                    className="hover:text-foreground"
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    {t("footer.whatsapp")}
-                  </a>
-                </li>
+                {primaryPhone && (
+                  <li className="flex items-center gap-2">
+                    <Phone className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    <a href={`tel:${primaryPhone.replace(/\s+/g, "")}`} className="hover:text-foreground">
+                      {primaryPhone}
+                    </a>
+                  </li>
+                )}
+                {primaryPhone && (
+                  <li className="flex items-center gap-2">
+                    <MessageCircle className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    <a
+                      href={`https://wa.me/${primaryPhone.replace(/[^0-9]/g, "")}`}
+                      className="hover:text-foreground"
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      {t("footer.whatsapp")}
+                    </a>
+                  </li>
+                )}
                 <li className="flex items-center gap-2">
                   <Mail className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                  <a
-                    href="mailto:info@abdulalishebashram.org"
-                    className="hover:text-foreground"
-                  >
-                    info@abdulalishebashram.org
+                  <a href={`mailto:${primaryEmail}`} className="hover:text-foreground">
+                    {primaryEmail}
                   </a>
                 </li>
               </ul>
@@ -123,19 +126,39 @@ export function SiteFooter() {
                 {t("footer.followUs")}
               </h3>
               <div className="flex items-center gap-2">
-                <SocialLink href="https://facebook.com" label="Facebook">
-                  <Facebook className="h-4 w-4" aria-hidden="true" />
-                </SocialLink>
-                <SocialLink href="https://instagram.com" label="Instagram">
-                  <Instagram className="h-4 w-4" aria-hidden="true" />
-                </SocialLink>
-                <SocialLink href="https://youtube.com" label="YouTube">
-                  <Youtube className="h-4 w-4" aria-hidden="true" />
-                </SocialLink>
+                {socials.facebook && (
+                  <SocialLink href={socials.facebook} label="Facebook">
+                    <Facebook className="h-4 w-4" aria-hidden="true" />
+                  </SocialLink>
+                )}
+                {socials.instagram && (
+                  <SocialLink href={socials.instagram} label="Instagram">
+                    <Instagram className="h-4 w-4" aria-hidden="true" />
+                  </SocialLink>
+                )}
+                {socials.youtube && (
+                  <SocialLink href={socials.youtube} label="YouTube">
+                    <Youtube className="h-4 w-4" aria-hidden="true" />
+                  </SocialLink>
+                )}
+                {socials.linkedin && (
+                  <SocialLink href={socials.linkedin} label="LinkedIn">
+                    <Linkedin className="h-4 w-4" aria-hidden="true" />
+                  </SocialLink>
+                )}
+                {socials.twitter && (
+                  <SocialLink href={socials.twitter} label="Twitter">
+                    <Twitter className="h-4 w-4" aria-hidden="true" />
+                  </SocialLink>
+                )}
+                {!socials.facebook && !socials.instagram && !socials.youtube && !socials.linkedin && !socials.twitter && (
+                  <span className="text-xs text-muted-foreground">Follow links coming soon.</span>
+                )}
               </div>
             </div>
           </div>
         </div>
+
 
         <div className="mt-14 flex flex-col items-start justify-between gap-6 border-t border-border/60 pt-8 md:flex-row md:items-center">
           {loading ? (
