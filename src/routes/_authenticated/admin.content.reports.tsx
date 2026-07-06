@@ -216,7 +216,7 @@ function ReportCard({ report, index, onChange }: { report: Report; index: number
             label="Report PDF or file URL"
             value={fileUrl}
             onChange={setFileUrl}
-            hint="Upload the PDF via Media, then pick it here."
+            placeholder="Upload the PDF via Media, then pick it here."
           />
         </div>
       </div>
