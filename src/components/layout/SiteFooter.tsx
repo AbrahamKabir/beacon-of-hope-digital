@@ -16,7 +16,13 @@ export function SiteFooter() {
   const navigate = useNavigate();
   const { session, loading } = useSession();
   const [signingOut, setSigningOut] = useState(false);
+  const { data: settings } = useQuery(siteSettingsQueryOptions);
   const year = new Date().getFullYear();
+
+  const primaryPhone = settings?.phones?.[0]?.value;
+  const primaryEmail = settings?.emails?.[0]?.value ?? "info@abdulalishebashram.org";
+  const socials = settings?.socials ?? {};
+
 
   async function handleSignOut() {
     setSigningOut(true);
