@@ -96,10 +96,23 @@ function AuditLog() {
             Security
           </p>
         </div>
-        <h1 className="mt-2 font-editorial text-3xl">Audit log</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          The most recent 200 sensitive events. Role changes, sign-ins, and failures land here.
-        </p>
+        <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="font-editorial text-3xl">Audit log</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              The most recent 200 sensitive events. Role changes, sign-ins, and failures land here.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => exportCsv(query.data ?? [], filter)}
+            disabled={!query.data || query.data.length === 0}
+            data-testid="audit-export-csv"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" /> Export CSV
+          </button>
+        </div>
       </header>
 
       <div
