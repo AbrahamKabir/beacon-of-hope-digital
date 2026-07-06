@@ -13,9 +13,11 @@ const inviteSchema = z.object({
   role: z.enum(["admin", "editor", "viewer"]).default("editor"),
 });
 
-async function assertAdmin(supabase: {
-  rpc: (fn: string, args: { _user_id: string; _role: string }) => Promise<{ data: unknown; error: { message: string } | null }>;
-}, userId: string) {
+async function assertAdmin(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  userId: string,
+) {
   const { data, error } = await supabase.rpc("has_role", {
     _user_id: userId,
     _role: "admin",
