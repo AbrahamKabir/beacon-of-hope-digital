@@ -44,7 +44,7 @@ export function TestimonialsSection({ testimonials }: { testimonials: Testimonia
                   className="absolute right-4 top-4 h-8 w-8 text-primary/10 transition-colors group-hover:text-primary/25"
                 />
                 <p className="relative font-editorial text-base leading-relaxed text-foreground">
-                  “{localized(t, "quote")}”
+                  “{localized(t as unknown as Record<string, unknown>, "quote")}”
                 </p>
                 <div className="mt-6 flex items-center gap-3">
                   {t.avatar_url ? (
