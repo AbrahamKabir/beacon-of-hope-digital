@@ -146,7 +146,7 @@ function MediaAdmin() {
       patch,
     }: {
       id: string;
-      patch: Partial<Pick<MediaAsset, "alt_text" | "tags" | "section">>;
+      patch: { alt_text?: string | null; tags?: string[]; section?: string | null };
     }) => {
       const { error } = await supabase.from("media_assets").update(patch).eq("id", id);
       if (error) throw error;
