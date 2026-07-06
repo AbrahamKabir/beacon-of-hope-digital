@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Container } from "@/components/common/Container";
+import { SmartImage } from "@/components/common/SmartImage";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { pageSectionsQueryOptions } from "@/lib/content.queries";
 import { buildSeoHead, loadSeo } from "@/lib/seo-head";
