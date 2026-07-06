@@ -16,6 +16,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as OurWorkRouteImport } from './routes/our-work'
 import { Route as OurStoryRouteImport } from './routes/our-story'
 import { Route as NewsRouteImport } from './routes/news'
+import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as DonateRouteImport } from './routes/donate'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -39,11 +40,15 @@ import { Route as AuthenticatedAdminPreviewIndexRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminContentIndexRouteImport } from './routes/_authenticated/admin.content.index'
 import { Route as ApiPublicMediaSplatRouteImport } from './routes/api/public/media.$'
 import { Route as ApiPublicAuthLoginRouteImport } from './routes/api/public/auth.login'
+import { Route as AuthenticatedAdminContentTestimonialsRouteImport } from './routes/_authenticated/admin.content.testimonials'
+import { Route as AuthenticatedAdminContentSettingsRouteImport } from './routes/_authenticated/admin.content.settings'
+import { Route as AuthenticatedAdminContentSeoRouteImport } from './routes/_authenticated/admin.content.seo'
 import { Route as AuthenticatedAdminContentSectionsRouteImport } from './routes/_authenticated/admin.content.sections'
 import { Route as AuthenticatedAdminContentProgramsRouteImport } from './routes/_authenticated/admin.content.programs'
 import { Route as AuthenticatedAdminContentNewsRouteImport } from './routes/_authenticated/admin.content.news'
 import { Route as AuthenticatedAdminContentMetricsRouteImport } from './routes/_authenticated/admin.content.metrics'
 import { Route as AuthenticatedAdminContentHeroRouteImport } from './routes/_authenticated/admin.content.hero'
+import { Route as AuthenticatedAdminContentGalleryRouteImport } from './routes/_authenticated/admin.content.gallery'
 import { Route as AuthenticatedAdminContentFounderRouteImport } from './routes/_authenticated/admin.content.founder'
 import { Route as AuthenticatedAdminPreviewOurWorkIndexRouteImport } from './routes/_authenticated/admin.preview.our-work.index'
 import { Route as AuthenticatedAdminPreviewNewsIndexRouteImport } from './routes/_authenticated/admin.preview.news.index'
@@ -83,6 +88,11 @@ const OurStoryRoute = OurStoryRouteImport.update({
 const NewsRoute = NewsRouteImport.update({
   id: '/news',
   path: '/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DonateRoute = DonateRouteImport.update({
@@ -205,6 +215,24 @@ const ApiPublicAuthLoginRoute = ApiPublicAuthLoginRouteImport.update({
   path: '/api/public/auth/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminContentTestimonialsRoute =
+  AuthenticatedAdminContentTestimonialsRouteImport.update({
+    id: '/testimonials',
+    path: '/testimonials',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
+  } as any)
+const AuthenticatedAdminContentSettingsRoute =
+  AuthenticatedAdminContentSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
+  } as any)
+const AuthenticatedAdminContentSeoRoute =
+  AuthenticatedAdminContentSeoRouteImport.update({
+    id: '/seo',
+    path: '/seo',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
+  } as any)
 const AuthenticatedAdminContentSectionsRoute =
   AuthenticatedAdminContentSectionsRouteImport.update({
     id: '/sections',
@@ -233,6 +261,12 @@ const AuthenticatedAdminContentHeroRoute =
   AuthenticatedAdminContentHeroRouteImport.update({
     id: '/hero',
     path: '/hero',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
+  } as any)
+const AuthenticatedAdminContentGalleryRoute =
+  AuthenticatedAdminContentGalleryRouteImport.update({
+    id: '/gallery',
+    path: '/gallery',
     getParentRoute: () => AuthenticatedAdminContentRoute,
   } as any)
 const AuthenticatedAdminContentFounderRoute =
@@ -271,6 +305,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
+  '/gallery': typeof GalleryRoute
   '/news': typeof NewsRouteWithChildren
   '/our-story': typeof OurStoryRoute
   '/our-work': typeof OurWorkRouteWithChildren
@@ -293,11 +328,15 @@ export interface FileRoutesByFullPath {
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/content/founder': typeof AuthenticatedAdminContentFounderRoute
+  '/admin/content/gallery': typeof AuthenticatedAdminContentGalleryRoute
   '/admin/content/hero': typeof AuthenticatedAdminContentHeroRoute
   '/admin/content/metrics': typeof AuthenticatedAdminContentMetricsRoute
   '/admin/content/news': typeof AuthenticatedAdminContentNewsRoute
   '/admin/content/programs': typeof AuthenticatedAdminContentProgramsRoute
   '/admin/content/sections': typeof AuthenticatedAdminContentSectionsRoute
+  '/admin/content/seo': typeof AuthenticatedAdminContentSeoRoute
+  '/admin/content/settings': typeof AuthenticatedAdminContentSettingsRoute
+  '/admin/content/testimonials': typeof AuthenticatedAdminContentTestimonialsRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/admin/content/': typeof AuthenticatedAdminContentIndexRoute
@@ -312,6 +351,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
+  '/gallery': typeof GalleryRoute
   '/news': typeof NewsRouteWithChildren
   '/our-story': typeof OurStoryRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -330,11 +370,15 @@ export interface FileRoutesByTo {
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/content/founder': typeof AuthenticatedAdminContentFounderRoute
+  '/admin/content/gallery': typeof AuthenticatedAdminContentGalleryRoute
   '/admin/content/hero': typeof AuthenticatedAdminContentHeroRoute
   '/admin/content/metrics': typeof AuthenticatedAdminContentMetricsRoute
   '/admin/content/news': typeof AuthenticatedAdminContentNewsRoute
   '/admin/content/programs': typeof AuthenticatedAdminContentProgramsRoute
   '/admin/content/sections': typeof AuthenticatedAdminContentSectionsRoute
+  '/admin/content/seo': typeof AuthenticatedAdminContentSeoRoute
+  '/admin/content/settings': typeof AuthenticatedAdminContentSettingsRoute
+  '/admin/content/testimonials': typeof AuthenticatedAdminContentTestimonialsRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/admin/content': typeof AuthenticatedAdminContentIndexRoute
@@ -351,6 +395,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
+  '/gallery': typeof GalleryRoute
   '/news': typeof NewsRouteWithChildren
   '/our-story': typeof OurStoryRoute
   '/our-work': typeof OurWorkRouteWithChildren
@@ -373,11 +418,15 @@ export interface FileRoutesById {
   '/api/public/volunteer': typeof ApiPublicVolunteerRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/content/founder': typeof AuthenticatedAdminContentFounderRoute
+  '/_authenticated/admin/content/gallery': typeof AuthenticatedAdminContentGalleryRoute
   '/_authenticated/admin/content/hero': typeof AuthenticatedAdminContentHeroRoute
   '/_authenticated/admin/content/metrics': typeof AuthenticatedAdminContentMetricsRoute
   '/_authenticated/admin/content/news': typeof AuthenticatedAdminContentNewsRoute
   '/_authenticated/admin/content/programs': typeof AuthenticatedAdminContentProgramsRoute
   '/_authenticated/admin/content/sections': typeof AuthenticatedAdminContentSectionsRoute
+  '/_authenticated/admin/content/seo': typeof AuthenticatedAdminContentSeoRoute
+  '/_authenticated/admin/content/settings': typeof AuthenticatedAdminContentSettingsRoute
+  '/_authenticated/admin/content/testimonials': typeof AuthenticatedAdminContentTestimonialsRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/_authenticated/admin/content/': typeof AuthenticatedAdminContentIndexRoute
@@ -394,6 +443,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/donate'
+    | '/gallery'
     | '/news'
     | '/our-story'
     | '/our-work'
@@ -416,11 +466,15 @@ export interface FileRouteTypes {
     | '/api/public/volunteer'
     | '/admin/'
     | '/admin/content/founder'
+    | '/admin/content/gallery'
     | '/admin/content/hero'
     | '/admin/content/metrics'
     | '/admin/content/news'
     | '/admin/content/programs'
     | '/admin/content/sections'
+    | '/admin/content/seo'
+    | '/admin/content/settings'
+    | '/admin/content/testimonials'
     | '/api/public/auth/login'
     | '/api/public/media/$'
     | '/admin/content/'
@@ -435,6 +489,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/donate'
+    | '/gallery'
     | '/news'
     | '/our-story'
     | '/reset-password'
@@ -453,11 +508,15 @@ export interface FileRouteTypes {
     | '/api/public/volunteer'
     | '/admin'
     | '/admin/content/founder'
+    | '/admin/content/gallery'
     | '/admin/content/hero'
     | '/admin/content/metrics'
     | '/admin/content/news'
     | '/admin/content/programs'
     | '/admin/content/sections'
+    | '/admin/content/seo'
+    | '/admin/content/settings'
+    | '/admin/content/testimonials'
     | '/api/public/auth/login'
     | '/api/public/media/$'
     | '/admin/content'
@@ -473,6 +532,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/donate'
+    | '/gallery'
     | '/news'
     | '/our-story'
     | '/our-work'
@@ -495,11 +555,15 @@ export interface FileRouteTypes {
     | '/api/public/volunteer'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/content/founder'
+    | '/_authenticated/admin/content/gallery'
     | '/_authenticated/admin/content/hero'
     | '/_authenticated/admin/content/metrics'
     | '/_authenticated/admin/content/news'
     | '/_authenticated/admin/content/programs'
     | '/_authenticated/admin/content/sections'
+    | '/_authenticated/admin/content/seo'
+    | '/_authenticated/admin/content/settings'
+    | '/_authenticated/admin/content/testimonials'
     | '/api/public/auth/login'
     | '/api/public/media/$'
     | '/_authenticated/admin/content/'
@@ -516,6 +580,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   DonateRoute: typeof DonateRoute
+  GalleryRoute: typeof GalleryRoute
   NewsRoute: typeof NewsRouteWithChildren
   OurStoryRoute: typeof OurStoryRoute
   OurWorkRoute: typeof OurWorkRouteWithChildren
@@ -578,6 +643,13 @@ declare module '@tanstack/react-router' {
       path: '/news'
       fullPath: '/news'
       preLoaderRoute: typeof NewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/donate': {
@@ -741,6 +813,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAuthLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/content/testimonials': {
+      id: '/_authenticated/admin/content/testimonials'
+      path: '/testimonials'
+      fullPath: '/admin/content/testimonials'
+      preLoaderRoute: typeof AuthenticatedAdminContentTestimonialsRouteImport
+      parentRoute: typeof AuthenticatedAdminContentRoute
+    }
+    '/_authenticated/admin/content/settings': {
+      id: '/_authenticated/admin/content/settings'
+      path: '/settings'
+      fullPath: '/admin/content/settings'
+      preLoaderRoute: typeof AuthenticatedAdminContentSettingsRouteImport
+      parentRoute: typeof AuthenticatedAdminContentRoute
+    }
+    '/_authenticated/admin/content/seo': {
+      id: '/_authenticated/admin/content/seo'
+      path: '/seo'
+      fullPath: '/admin/content/seo'
+      preLoaderRoute: typeof AuthenticatedAdminContentSeoRouteImport
+      parentRoute: typeof AuthenticatedAdminContentRoute
+    }
     '/_authenticated/admin/content/sections': {
       id: '/_authenticated/admin/content/sections'
       path: '/sections'
@@ -774,6 +867,13 @@ declare module '@tanstack/react-router' {
       path: '/hero'
       fullPath: '/admin/content/hero'
       preLoaderRoute: typeof AuthenticatedAdminContentHeroRouteImport
+      parentRoute: typeof AuthenticatedAdminContentRoute
+    }
+    '/_authenticated/admin/content/gallery': {
+      id: '/_authenticated/admin/content/gallery'
+      path: '/gallery'
+      fullPath: '/admin/content/gallery'
+      preLoaderRoute: typeof AuthenticatedAdminContentGalleryRouteImport
       parentRoute: typeof AuthenticatedAdminContentRoute
     }
     '/_authenticated/admin/content/founder': {
@@ -816,11 +916,15 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminContentRouteChildren {
   AuthenticatedAdminContentFounderRoute: typeof AuthenticatedAdminContentFounderRoute
+  AuthenticatedAdminContentGalleryRoute: typeof AuthenticatedAdminContentGalleryRoute
   AuthenticatedAdminContentHeroRoute: typeof AuthenticatedAdminContentHeroRoute
   AuthenticatedAdminContentMetricsRoute: typeof AuthenticatedAdminContentMetricsRoute
   AuthenticatedAdminContentNewsRoute: typeof AuthenticatedAdminContentNewsRoute
   AuthenticatedAdminContentProgramsRoute: typeof AuthenticatedAdminContentProgramsRoute
   AuthenticatedAdminContentSectionsRoute: typeof AuthenticatedAdminContentSectionsRoute
+  AuthenticatedAdminContentSeoRoute: typeof AuthenticatedAdminContentSeoRoute
+  AuthenticatedAdminContentSettingsRoute: typeof AuthenticatedAdminContentSettingsRoute
+  AuthenticatedAdminContentTestimonialsRoute: typeof AuthenticatedAdminContentTestimonialsRoute
   AuthenticatedAdminContentIndexRoute: typeof AuthenticatedAdminContentIndexRoute
 }
 
@@ -828,6 +932,8 @@ const AuthenticatedAdminContentRouteChildren: AuthenticatedAdminContentRouteChil
   {
     AuthenticatedAdminContentFounderRoute:
       AuthenticatedAdminContentFounderRoute,
+    AuthenticatedAdminContentGalleryRoute:
+      AuthenticatedAdminContentGalleryRoute,
     AuthenticatedAdminContentHeroRoute: AuthenticatedAdminContentHeroRoute,
     AuthenticatedAdminContentMetricsRoute:
       AuthenticatedAdminContentMetricsRoute,
@@ -836,6 +942,11 @@ const AuthenticatedAdminContentRouteChildren: AuthenticatedAdminContentRouteChil
       AuthenticatedAdminContentProgramsRoute,
     AuthenticatedAdminContentSectionsRoute:
       AuthenticatedAdminContentSectionsRoute,
+    AuthenticatedAdminContentSeoRoute: AuthenticatedAdminContentSeoRoute,
+    AuthenticatedAdminContentSettingsRoute:
+      AuthenticatedAdminContentSettingsRoute,
+    AuthenticatedAdminContentTestimonialsRoute:
+      AuthenticatedAdminContentTestimonialsRoute,
     AuthenticatedAdminContentIndexRoute: AuthenticatedAdminContentIndexRoute,
   }
 
@@ -935,6 +1046,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   DonateRoute: DonateRoute,
+  GalleryRoute: GalleryRoute,
   NewsRoute: NewsRouteWithChildren,
   OurStoryRoute: OurStoryRoute,
   OurWorkRoute: OurWorkRouteWithChildren,

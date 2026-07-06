@@ -1,159 +1,104 @@
-# Phase 1 Plan — Foundation & Global Shell
 
-Goal: establish the production-grade skeleton of the Abdul Ali Shebashram digital platform. No backend, no page content yet — only the architecture, design system, global navigation, footer, routing, and reusable primitives that every later phase will build on.
+# PRD Reconciliation — Gap List + Fix Plan
 
-This phase deliberately excludes: hero carousel, program pages, donation UI, news, admin dashboard, database, CMS wiring. Those come in Phases 2–6 (outlined at the bottom for context, not built now).
+Line-by-line reconciliation of the PRD, Additional Strategic Context, and Database/CMS Requirements against the current code. Each gap cites evidence.
 
----
+## Gap list (with evidence)
 
-## 1. Scope of Phase 1
+**Gap 1 — Testimonials system missing**
+- PRD homepage narrative step 7 + CMS "Testimonials" + "Featured testimonials" homepage config.
+- Evidence: no `testimonials` table (tables list has none), no route/section, `rg testimonial` only hits placeholder strings. `src/components/home/` has 6 sections, none for testimonials.
 
-**In scope**
-- Design tokens (colors, typography, shadows, radii, motion) matching PRD v9 (Sage `#7E9982`, Warm Paper `#F9F8F4`, Alabaster `#F0EFEB`, Deep Forest `#2C3D30`, Terracotta `#D8B4A0`).
-- Font loading via `<link>` in `__root.tsx` head: Fraunces (editorial serif), Karla (sans body), Noto Serif Bengali, Hind Siliguri.
-- Clay-morphic shadow utilities + reduced-motion-aware animation primitives.
-- Route tree for every top-level page (as empty scaffolds with real `<head>` metadata).
-- Floating glassmorphic navigation bar with scroll-condense behavior, "Our Work" mega-menu, EN/BN language toggle, persistent Donate CTA.
-- Sitewide footer (trust info, quick links, contact block, social, registration line).
-- i18n scaffolding (EN/BN dictionaries + `useTranslation` hook, persisted preference).
-- Logo asset wiring via Lovable Assets (uploaded PNGs as CDN pointers, not baked into repo).
-- Accessibility baseline: single `<main>`, skip-link, focus-visible ring token, semantic landmarks, prefers-reduced-motion utility.
-- SEO baseline: per-route `head()` with title/description/OG on every route file; JSON-LD Organization schema on root.
+**Gap 2 — Donations / bKash** — SKIPPED per user request.
 
-**Out of scope (later phases)**
-- Any real page content beyond placeholder hero/heading per route.
-- Ken Burns carousel, GSAP ScrollTrigger scenes, video facade.
-- Forms, donation flow, admin dashboard.
-- Prisma / Supabase / RLS / bKash.
+**Gap 3 — Gallery / Albums missing**
+- PRD homepage step 8, CMS "Gallery > Albums / Photos / Videos".
+- Evidence: no `galleries`/`albums` table, no `/gallery` route in `src/routes/`, no admin editor.
 
----
+**Gap 4 — Annual Reports admin CRUD missing**
+- CMS lists "Annual Reports"; `annual_reports` table exists but has **no admin editor** (no `admin.content.reports.tsx`). Transparency route exists but reports aren't manageable.
+- Evidence: `annual_reports` in table list; `src/routes/_authenticated/admin.content.*` has no reports file.
 
-## 2. Route Tree
+**Gap 5 — Bangla localization is a stub**
+- PRD "Localization: All editable content should support English + Bangla" + language switcher swaps content.
+- Evidence: `src/i18n/en.ts` and `bn.ts` are 47 lines each — UI strings only. CMS tables (`programs`, `news_posts`, `home_sections`, `founder_profile`, `page_sections`) have no `*_bn` columns, and `LanguageToggle` cannot swap content because none exists.
 
-Flat file-based routes under `src/routes/`, matching PRD nav:
+**Gap 6 — SEO management (per-page CMS) missing**
+- PRD "SEO Management: Meta Title/Description/OG image/Canonical/Index-noindex/JSON-LD per page".
+- Evidence: `head()` in route files is hardcoded; no `seo_settings` table; no admin SEO editor. Sitemap exists (`sitemap[.]xml.ts`), robots exists — good, but per-page metadata isn't CMS-driven.
 
-```text
-__root.tsx              global shell (nav + footer + <Outlet/>)
-index.tsx               Home
-our-story.tsx           Our Story
-our-work.tsx            Our Work (layout, renders <Outlet/>)
-our-work.index.tsx      Our Work overview
-our-work.old-age-home.tsx
-our-work.medical-center.tsx
-our-work.school.tsx
-volunteer.tsx
-news.tsx                (index list — detail route added in Phase 3)
-transparency.tsx
-contact.tsx
-donate.tsx
-```
+**Gap 7 — Homepage section reorder + visibility toggles missing in admin**
+- PRD "Reorder homepage sections / Enable or disable / Featured selections".
+- Evidence: `home_sections` table exists but `admin.content.sections.tsx` edits content only; no drag-reorder, no visibility toggle UI, no "featured news/gallery" pickers.
 
-Each route file ships its own `head()` with unique title, description, og:title, og:description. No route sets `og:image` in Phase 1 (hosting fills it in until real cover art exists).
+**Gap 8 — Contact info / Navigation / Footer / Social links not CMS-driven**
+- PRD "Website: Navigation, Footer, Contact Information, Social Links" editable.
+- Evidence: `SiteHeader.tsx`, `SiteFooter.tsx`, `contact.tsx` render hardcoded strings; no `site_settings` table.
+
+**Also missing (bonus/context items, folded into relevant fixes):**
+- Content Relationships (news→program, gallery→program, testimonial→program) — enable via foreign keys.
+- Motion polish: no site-wide GSAP scroll animations, page transitions, or animated buttons; motion is section-local.
+- Reduced-motion respect is inconsistent.
+- `prefers-reduced-motion` + off-screen animation pause not audited.
 
 ---
 
-## 3. Design System (`src/styles.css`)
+## Fix plan (in order)
 
-- Replace default shadcn tokens with the PRD palette using `oklch()` equivalents, wired via `@theme inline` so `bg-primary`, `text-foreground`, etc., map to the sage/paper/forest/terracotta system.
-- Add custom tokens: `--shadow-clay`, `--shadow-clay-inset`, `--shadow-clay-sm`, `--radius` (soft, ~1rem).
-- Add font-family CSS vars (`--font-editorial`, `--font-sans-body`, `--font-bangla-heading`, `--font-bangla-body`) and register them under `@theme` as `--font-editorial` etc. so `font-editorial` utility works.
-- Add `@custom-variant reduce-motion (@media (prefers-reduced-motion: reduce))`.
-- Add `@utility shadow-clay`, `@utility shadow-clay-inset`, `@utility surface-paper`, `@utility surface-alabaster`.
-- Dark mode: intentionally deferred — the brand is warm/light editorial. Keep `.dark` tokens present but tuned so nothing breaks; no toggle in UI.
+### Phase A — Data model & migrations (single migration)
+1. `testimonials` (id, author, role, quote_en, quote_bn, avatar_url, program_id fk nullable, featured bool, sort_order, published, timestamps) + RLS + GRANTs.
+2. `gallery_albums` (id, title_en/bn, slug, cover_url, program_id fk nullable, published, sort_order) and `gallery_items` (id, album_id fk, media_url, kind image|video, caption_en/bn, sort_order).
+3. `site_settings` singleton (phones jsonb, emails jsonb, address_en/bn, map_lat, map_lng, socials jsonb, nav jsonb, footer jsonb).
+4. `seo_settings` (route_key pk, title_en/bn, description_en/bn, og_image_url, canonical, noindex bool, jsonld jsonb).
+5. Add Bangla columns to CMS tables: `programs.title_bn/body_bn/summary_bn`, `news_posts.title_bn/body_bn/excerpt_bn`, `home_sections.*_bn`, `founder_profile.*_bn`, `page_sections.*_bn`, `impact_metrics.label_bn`, `home_hero_slides.*_bn`.
+6. Add `home_sections.visible boolean default true` and `home_sections.sort_order int` (if not present) — enables reorder/toggle.
+7. Content relationships: `news_posts.program_id` fk, `gallery_albums.program_id` already above.
+8. All new tables: GRANT SELECT to anon for published rows via policies; full CRUD to authenticated via `is_content_editor(auth.uid())`.
 
-Fonts loaded via `<link>` in `__root.tsx` head (never `@import` remote URLs per Tailwind v4 rules).
+### Phase B — Admin editors (reuse existing motion + Zod + PublishConfirm pattern)
+- `admin.content.testimonials.tsx` (list + form, avatar via MediaPicker, program link dropdown, featured toggle).
+- `admin.content.gallery.tsx` + nested albums/items editor.
+- `admin.content.reports.tsx` (upload PDF via media bucket, year, title, cover, published).
+- `admin.content.settings.tsx` (site_settings form: contact, socials, nav labels, footer).
+- `admin.content.seo.tsx` (per-route SEO editor keyed by route path).
+- Extend `admin.content.sections.tsx` with dnd-kit drag-reorder and visibility switch per section.
+- Add Bangla text fields to Programs/News/Hero/Sections/Founder editors as parallel inputs with a subtle EN/BN tab per field group.
+- All wrapped in `RoleGate allow={["admin","editor"]}` (existing).
 
----
+### Phase C — Public-site consumption + localization
+- New routes: `/gallery`, `/gallery/$slug`, add `/testimonials` section on home + about surfaces where PRD calls for them.
+- Homepage renders `home_sections` respecting `visible` + `sort_order`; add Testimonials + Gallery + News teasers matching narrative order in PRD.
+- `LanguageProvider` extended: hook `useLocalized(row, field)` returning `row[field+"_bn"] || row[field]` when locale=bn. Wire into all CMS-consuming components (programs, news, hero, founder, sections, testimonials, gallery, footer, contact).
+- SiteHeader/Footer/Contact read from `site_settings` (queryOptions cached).
+- Route `head()` functions call a shared `resolveSeo(routeKey, fallback)` reading `seo_settings` via loader; JSON-LD injected via `scripts` when present.
 
-## 4. Components (Phase 1 primitives)
+### Phase D — Motion, UX polish, and perf feel
+- Add `motion/react` global page transition wrapper in `__root.tsx` (`AnimatePresence` on `useRouterState`), 180ms fade+rise, disabled under `prefers-reduced-motion`.
+- Install `gsap` + `@gsap/react` (already an approved pattern). Create `src/lib/scroll-reveal.ts` — a `useScrollReveal` hook using `ScrollTrigger` for section entrances (fade+translate, once-per-scroll, paused off-screen).
+- Global `Button` variants gain hover micro-interactions: gradient sheen, subtle scale/press, and focus ring compliant with WCAG.
+- Add `View Transitions` fallback CSS + smooth-scroll on hash links.
+- Skeletons for all CMS-driven lists; suspense boundaries on route loaders.
+- Route-level code splitting audit; add `<link rel="preload">` for hero LCP image via per-route `head().links`.
+- Mobile: bottom-sheet nav polish, larger tap targets (min 44px), safe-area padding.
+- Respect `prefers-reduced-motion` in KenBurnsHero, section reveals, page transitions, and PreviewBar.
 
-Under `src/components/`:
+### Phase E — Tests + perf budget
+- Extend `e2e/test_cms_public_sync.py`: testimonials, gallery, site_settings, reports flows.
+- Add `e2e/test_localization.py`: publish `title_bn`, toggle language, assert Bangla renders.
+- Add `e2e/test_home_reorder.py`: reorder sections + hide one, verify homepage reflects.
+- Extend `e2e/test_perf_budget.py` with `/gallery`, `/testimonials`, `/transparency`.
+- Run through `e2e/run_all.py` at the end.
 
-- `layout/SiteHeader.tsx` — floating pill nav, backdrop-blur, condenses on scroll (CSS + IntersectionObserver, no GSAP yet; GSAP added in Phase 2 when hero animates). Contains logo (from Lovable Assets), primary links, Our Work dropdown (Radix `NavigationMenu` — accessibility for free), language toggle, Donate button (terracotta).
-- `layout/SiteFooter.tsx` — trust name, address, phone, WhatsApp, email, quick links, social, registration line, copyright. Placeholder map slot (embed added Phase 4).
-- `layout/MobileNav.tsx` — Radix `Sheet`-based drawer for `<md` viewports.
-- `layout/LanguageToggle.tsx` — EN/BN switch, writes to `localStorage` + context.
-- `layout/SkipLink.tsx` — accessibility skip-to-main.
-- `brand/Logo.tsx` — wraps the uploaded circular logo asset with proper alt.
-- `common/Container.tsx` — max-width + responsive padding wrapper.
-- `common/SectionHeading.tsx` — editorial heading pattern (eyebrow + serif title + optional sublede) reused across pages.
-- `common/CtaButton.tsx` — variants: `primary` (sage), `donate` (terracotta), `ghost`, `clay`.
+### Technical notes
+- Every new public-schema table ships with the mandatory GRANT block per project rules.
+- No touching auto-generated files (`types.ts`, `client.ts`, `routeTree.gen.ts`).
+- Bangla columns are additive; existing English reads unchanged.
+- Gallery/testimonials/reports/settings/seo editors reuse: `useZodDraft`, `CmsForm`, `PublishConfirm`, `StatusBadge`, `RoleGate`, `PreviewBar`.
+- GSAP + dnd-kit added via `bun add`.
+- Reduced-motion checks via `window.matchMedia("(prefers-reduced-motion: reduce)")` in a shared hook.
+- Estimated migration count: 1 large migration + 1 seed migration for `seo_settings` defaults.
 
-All components consume design tokens; zero hardcoded hex or `text-white`/`bg-black`.
+### Order of execution
+A (migration) → B (admin editors, in parallel batches) → C (public + i18n wiring) → D (motion/UX polish) → E (tests + verify perf budget).
 
----
-
-## 5. i18n Scaffolding
-
-Minimal, no library: `src/i18n/`:
-- `en.ts`, `bn.ts` — flat key/value dictionaries seeded with nav + footer strings.
-- `LanguageProvider.tsx` — React context, persists to `localStorage`, applies `lang` + `dir` on `<html>` (server-rendered via `__root.tsx` head/shell).
-- `useTranslation()` hook — `t("nav.ourStory")`.
-- Bengali strings use Noto Serif Bengali / Hind Siliguri via a `lang="bn"` wrapper that swaps font-family.
-
-Future phases add page-body dictionaries; foundation is set now so no component ships hardcoded copy.
-
----
-
-## 6. Assets
-
-- Upload the two provided logos + founder image via `lovable-assets create` from `/mnt/user-uploads/…` → JSON pointer files in `src/assets/`.
-- Component imports the `.asset.json` → `img.url`. This is the pattern every later image (from GitHub uploads, then CMS) will follow, so swapping to CMS-served URLs is a one-line change per component.
-
----
-
-## 7. Accessibility Baseline (WCAG 2.2 AA)
-
-- Single `<main id="main">` in root layout wrapping `<Outlet/>`.
-- Skip link visible on focus.
-- Focus-visible ring uses `--ring` token, 2px offset, sage color.
-- Nav dropdown uses Radix (keyboard + ARIA handled).
-- Language toggle: proper `aria-pressed` / `aria-label`.
-- Donate button: real `<Link>` with visible label, min tap size 44×44 on mobile.
-- Reduced-motion: every animation utility gated behind the `reduce-motion` variant.
-
----
-
-## 8. SEO Baseline
-
-- `__root.tsx` head: default site title template, description, twitter card, JSON-LD `Organization` (name, url, logo, address, sameAs socials).
-- Each leaf route defines its own `head()` — no reuse of home metadata.
-- Sitemap + robots deferred to Phase 5 (needs real routes + published URL).
-
----
-
-## 9. Technical Details
-
-- Stack stays TanStack Start + Tailwind v4 + shadcn (already in template).
-- No new heavy deps in Phase 1. GSAP + Swiper are added in Phase 2 alongside the hero.
-- Font loading: preconnect + stylesheet `<link>` in root head, `font-display: swap` via Google Fonts URL.
-- Directory conventions:
-  - `src/components/layout/` — shell chrome
-  - `src/components/common/` — reusable primitives
-  - `src/components/brand/` — logo, wordmark
-  - `src/i18n/` — dictionaries + provider
-  - `src/assets/` — CDN pointer JSONs only
-- Every route file: `createFileRoute(...)` + `head()` + component that renders a `<Container>` with a `SectionHeading` placeholder ("Coming in Phase X"). Home shows a temporary hero heading + Donate CTA so the shell isn't empty; real hero built Phase 2.
-
----
-
-## 10. Deliverable & Acceptance for Phase 1
-
-When Phase 1 is done you should be able to:
-1. Load `/` and see the floating sage-toned nav, terracotta Donate CTA, warm paper background, editorial serif headings, and the full footer.
-2. Navigate to every top-level route and see a themed placeholder with correct `<title>`.
-3. Toggle EN/BN and see nav + footer strings swap fonts and content.
-4. Tab through the page: skip link appears, focus rings are visible, dropdown opens with keyboard, mobile drawer opens with Escape/close button.
-5. Lighthouse a11y ≥ 95 on `/` (no real images/animations yet to drag it down).
-
----
-
-## Phase Roadmap (context — not built in this phase)
-
-- **Phase 2** — Home page storytelling: Ken Burns hero (Swiper + GSAP), Proverb ScrollTrigger, Future Vision, Facebook video facade, impact metrics, founder spotlight.
-- **Phase 3** — Program pages (Old Age Home, Medical Center, School), Our Story, Transparency, News list + detail (mocked).
-- **Phase 4** — Volunteer + Contact forms, Donation UI (bKash + bank transfer) with mock success states, map embed.
-- **Phase 5** — Lovable Cloud backend: Prisma-equivalent schema on Supabase, RLS, forms wired, CMS-driven content, media library, SEO sitemap/robots.
-- **Phase 6** — Admin dashboard (RBAC: Super Admin / Admin / School Staff), audit log, bKash live integration, analytics.
-
-I'll pause after Phase 1 for your review before starting Phase 2.
+Ready to build once you approve.
