@@ -244,10 +244,10 @@ function MediaGrid({
   onDelete,
   onSaveMeta,
 }: {
-  searchRef: React.RefObject<HTMLInputElement>;
+  searchRef: React.RefObject<HTMLInputElement | null>;
   assets: MediaAsset[];
   onDelete: (a: MediaAsset) => void;
-  onSaveMeta: (id: string, patch: Partial<Pick<MediaAsset, "alt_text" | "tags" | "section">>) => void;
+  onSaveMeta: (id: string, patch: { alt_text?: string | null; tags?: string[]; section?: string | null }) => void;
 }) {
   const [q, setQ] = useState("");
   const [section, setSection] = useState<(typeof SECTIONS)[number]["key"]>("all");
@@ -427,7 +427,7 @@ function MediaCard({
 }: {
   asset: MediaAsset;
   onDelete: () => void;
-  onSaveMeta: (patch: Partial<Pick<MediaAsset, "alt_text" | "tags" | "section">>) => void;
+  onSaveMeta: (patch: { alt_text?: string | null; tags?: string[]; section?: string | null }) => void;
 }) {
   const [alt, setAlt] = useState(asset.alt_text ?? "");
   const [tagsStr, setTagsStr] = useState((asset.tags ?? []).join(", "));
