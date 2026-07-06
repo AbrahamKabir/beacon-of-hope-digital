@@ -3,6 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { Images } from "lucide-react";
 import { Container } from "@/components/common/Container";
+import { SmartImage } from "@/components/common/SmartImage";
 import { supabase } from "@/integrations/supabase/client";
 import { useLocalized } from "@/lib/localize";
 import { useScrollReveal } from "@/lib/motion";
@@ -93,11 +94,12 @@ function GalleryPage() {
               >
                 <div className="aspect-[4/3] overflow-hidden bg-muted">
                   {a.cover_url ? (
-                    <img
+                    <SmartImage
                       src={a.cover_url}
                       alt={pick(a, "title")}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                      priority={false}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="transition duration-700 group-hover:scale-105"
                     />
                   ) : (
                     <div className="grid h-full w-full place-items-center text-muted-foreground">
