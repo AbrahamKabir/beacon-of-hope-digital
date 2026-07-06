@@ -23,8 +23,14 @@ interface NewsPost extends NewsInput {
   id: string;
 }
 
+import { RoleGate } from "@/components/admin/RoleGate";
+
 export const Route = createFileRoute("/_authenticated/admin/content/news")({
-  component: NewsEditor,
+  component: () => (
+    <RoleGate allow={["admin", "editor"]} label="Editor">
+      <NewsEditor />
+    </RoleGate>
+  ),
 });
 
 function slugify(s: string) {

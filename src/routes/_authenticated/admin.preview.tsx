@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { RoleGate } from "@/components/admin/RoleGate";
 
 export const Route = createFileRoute("/_authenticated/admin/preview")({
   head: () => ({
@@ -7,5 +8,9 @@ export const Route = createFileRoute("/_authenticated/admin/preview")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: () => <Outlet />,
+  component: () => (
+    <RoleGate allow={["admin", "editor"]} label="Editor">
+      <Outlet />
+    </RoleGate>
+  ),
 });

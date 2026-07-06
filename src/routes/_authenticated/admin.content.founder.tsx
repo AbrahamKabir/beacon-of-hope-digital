@@ -16,8 +16,14 @@ interface Founder extends FounderInput {
   id: string;
 }
 
+import { RoleGate } from "@/components/admin/RoleGate";
+
 export const Route = createFileRoute("/_authenticated/admin/content/founder")({
-  component: FounderEditor,
+  component: () => (
+    <RoleGate allow={["admin", "editor"]} label="Editor">
+      <FounderEditor />
+    </RoleGate>
+  ),
 });
 
 const EMPTY: FounderInput = {

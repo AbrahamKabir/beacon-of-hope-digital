@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
-import { Loader2, FileClock, ArrowLeft, Filter } from "lucide-react";
+import { Loader2, FileClock, ArrowLeft, Filter, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsAdmin } from "@/hooks/use-roles";
 
@@ -30,6 +30,41 @@ const KNOWN_EVENTS = [
   "login_success",
   "login_failure",
 ] as const;
+
+function csvEscape(v: unknown): string {
+  if (v === null || v === undefined) return "";
+  const s = typeof v === "string" ? v : JSON.stringify(v);
+  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+
+function exportCsv(rows: AuditRow[], filter: string) {
+  const headers = ["created_at", "event_type", "email", "ip_address", "user_id", "user_agent", "metadata"];
+  const lines = [headers.join(",")];
+  for (const r of rows) {
+    lines.push(
+      [
+        r.created_at,
+        r.event_type,
+        r.email,
+        r.ip_address,
+        r.user_id,
+        r.user_agent,
+        r.metadata,
+      ].map(csvEscape).join(","),
+    );
+  }
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  a.href = url;
+  a.download = `audit-log_${filter}_${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
 
 export const Route = createFileRoute("/_authenticated/admin/audit")({
   head: () => ({
@@ -96,10 +131,23 @@ function AuditLog() {
             Security
           </p>
         </div>
-        <h1 className="mt-2 font-editorial text-3xl">Audit log</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          The most recent 200 sensitive events. Role changes, sign-ins, and failures land here.
-        </p>
+        <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="font-editorial text-3xl">Audit log</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              The most recent 200 sensitive events. Role changes, sign-ins, and failures land here.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => exportCsv(query.data ?? [], filter)}
+            disabled={!query.data || query.data.length === 0}
+            data-testid="audit-export-csv"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" /> Export CSV
+          </button>
+        </div>
       </header>
 
       <div

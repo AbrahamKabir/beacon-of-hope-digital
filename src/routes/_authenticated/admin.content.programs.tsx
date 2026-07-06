@@ -27,8 +27,14 @@ interface Program extends ProgramInput {
   gallery: unknown;
 }
 
+import { RoleGate } from "@/components/admin/RoleGate";
+
 export const Route = createFileRoute("/_authenticated/admin/content/programs")({
-  component: ProgramsEditor,
+  component: () => (
+    <RoleGate allow={["admin", "editor"]} label="Editor">
+      <ProgramsEditor />
+    </RoleGate>
+  ),
 });
 
 function ProgramsEditor() {
