@@ -30,6 +30,7 @@ function Home() {
 function HomeContent() {
   const { data } = useSuspenseQuery(homeContentQueryOptions);
   const { slides, sections, sectionOrder, metrics, founder, testimonials } = data;
+  useSeoOverride("/");
 
   const isVisible = (key: string) => sectionOrder.length === 0 || sectionOrder.includes(key);
 
