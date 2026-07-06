@@ -10,6 +10,10 @@ import {
   ArrowLeft,
   Home as HomeIcon,
   Eye,
+  Quote,
+  Images,
+  Settings,
+  Search,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/content")({
@@ -30,7 +34,12 @@ const tabs = [
   { to: "/admin/content/founder", label: "Founder", icon: User },
   { to: "/admin/content/programs", label: "Programs", icon: HomeIcon },
   { to: "/admin/content/news", label: "News", icon: Newspaper },
+  { to: "/admin/content/testimonials", label: "Testimonials", icon: Quote },
+  { to: "/admin/content/gallery", label: "Gallery", icon: Images },
+  { to: "/admin/content/settings", label: "Site settings", icon: Settings },
+  { to: "/admin/content/seo", label: "SEO", icon: Search },
 ];
+
 
 function ContentLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
