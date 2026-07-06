@@ -5,6 +5,7 @@ import { useTranslation } from "@/i18n/LanguageProvider";
 import { LanguageToggle } from "./LanguageToggle";
 import { CtaLink } from "@/components/common/CtaButton";
 import { Logo } from "@/components/brand/Logo";
+import { AccessibilityMenu } from "./AccessibilityMenu";
 
 interface Props {
   open: boolean;
