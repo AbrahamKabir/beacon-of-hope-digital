@@ -14,6 +14,7 @@ import {
   Images,
   Settings,
   Search,
+  FileBarChart,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/content")({
@@ -36,6 +37,7 @@ const tabs = [
   { to: "/admin/content/news", label: "News", icon: Newspaper },
   { to: "/admin/content/testimonials", label: "Testimonials", icon: Quote },
   { to: "/admin/content/gallery", label: "Gallery", icon: Images },
+  { to: "/admin/content/reports", label: "Reports", icon: FileBarChart },
   { to: "/admin/content/settings", label: "Site settings", icon: Settings },
   { to: "/admin/content/seo", label: "SEO", icon: Search },
 ];

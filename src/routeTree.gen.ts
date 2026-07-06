@@ -44,6 +44,7 @@ import { Route as AuthenticatedAdminContentTestimonialsRouteImport } from './rou
 import { Route as AuthenticatedAdminContentSettingsRouteImport } from './routes/_authenticated/admin.content.settings'
 import { Route as AuthenticatedAdminContentSeoRouteImport } from './routes/_authenticated/admin.content.seo'
 import { Route as AuthenticatedAdminContentSectionsRouteImport } from './routes/_authenticated/admin.content.sections'
+import { Route as AuthenticatedAdminContentReportsRouteImport } from './routes/_authenticated/admin.content.reports'
 import { Route as AuthenticatedAdminContentProgramsRouteImport } from './routes/_authenticated/admin.content.programs'
 import { Route as AuthenticatedAdminContentNewsRouteImport } from './routes/_authenticated/admin.content.news'
 import { Route as AuthenticatedAdminContentMetricsRouteImport } from './routes/_authenticated/admin.content.metrics'
@@ -239,6 +240,12 @@ const AuthenticatedAdminContentSectionsRoute =
     path: '/sections',
     getParentRoute: () => AuthenticatedAdminContentRoute,
   } as any)
+const AuthenticatedAdminContentReportsRoute =
+  AuthenticatedAdminContentReportsRouteImport.update({
+    id: '/reports',
+    path: '/reports',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
+  } as any)
 const AuthenticatedAdminContentProgramsRoute =
   AuthenticatedAdminContentProgramsRouteImport.update({
     id: '/programs',
@@ -333,6 +340,7 @@ export interface FileRoutesByFullPath {
   '/admin/content/metrics': typeof AuthenticatedAdminContentMetricsRoute
   '/admin/content/news': typeof AuthenticatedAdminContentNewsRoute
   '/admin/content/programs': typeof AuthenticatedAdminContentProgramsRoute
+  '/admin/content/reports': typeof AuthenticatedAdminContentReportsRoute
   '/admin/content/sections': typeof AuthenticatedAdminContentSectionsRoute
   '/admin/content/seo': typeof AuthenticatedAdminContentSeoRoute
   '/admin/content/settings': typeof AuthenticatedAdminContentSettingsRoute
@@ -375,6 +383,7 @@ export interface FileRoutesByTo {
   '/admin/content/metrics': typeof AuthenticatedAdminContentMetricsRoute
   '/admin/content/news': typeof AuthenticatedAdminContentNewsRoute
   '/admin/content/programs': typeof AuthenticatedAdminContentProgramsRoute
+  '/admin/content/reports': typeof AuthenticatedAdminContentReportsRoute
   '/admin/content/sections': typeof AuthenticatedAdminContentSectionsRoute
   '/admin/content/seo': typeof AuthenticatedAdminContentSeoRoute
   '/admin/content/settings': typeof AuthenticatedAdminContentSettingsRoute
@@ -423,6 +432,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/content/metrics': typeof AuthenticatedAdminContentMetricsRoute
   '/_authenticated/admin/content/news': typeof AuthenticatedAdminContentNewsRoute
   '/_authenticated/admin/content/programs': typeof AuthenticatedAdminContentProgramsRoute
+  '/_authenticated/admin/content/reports': typeof AuthenticatedAdminContentReportsRoute
   '/_authenticated/admin/content/sections': typeof AuthenticatedAdminContentSectionsRoute
   '/_authenticated/admin/content/seo': typeof AuthenticatedAdminContentSeoRoute
   '/_authenticated/admin/content/settings': typeof AuthenticatedAdminContentSettingsRoute
@@ -471,6 +481,7 @@ export interface FileRouteTypes {
     | '/admin/content/metrics'
     | '/admin/content/news'
     | '/admin/content/programs'
+    | '/admin/content/reports'
     | '/admin/content/sections'
     | '/admin/content/seo'
     | '/admin/content/settings'
@@ -513,6 +524,7 @@ export interface FileRouteTypes {
     | '/admin/content/metrics'
     | '/admin/content/news'
     | '/admin/content/programs'
+    | '/admin/content/reports'
     | '/admin/content/sections'
     | '/admin/content/seo'
     | '/admin/content/settings'
@@ -560,6 +572,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/content/metrics'
     | '/_authenticated/admin/content/news'
     | '/_authenticated/admin/content/programs'
+    | '/_authenticated/admin/content/reports'
     | '/_authenticated/admin/content/sections'
     | '/_authenticated/admin/content/seo'
     | '/_authenticated/admin/content/settings'
@@ -841,6 +854,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminContentSectionsRouteImport
       parentRoute: typeof AuthenticatedAdminContentRoute
     }
+    '/_authenticated/admin/content/reports': {
+      id: '/_authenticated/admin/content/reports'
+      path: '/reports'
+      fullPath: '/admin/content/reports'
+      preLoaderRoute: typeof AuthenticatedAdminContentReportsRouteImport
+      parentRoute: typeof AuthenticatedAdminContentRoute
+    }
     '/_authenticated/admin/content/programs': {
       id: '/_authenticated/admin/content/programs'
       path: '/programs'
@@ -921,6 +941,7 @@ interface AuthenticatedAdminContentRouteChildren {
   AuthenticatedAdminContentMetricsRoute: typeof AuthenticatedAdminContentMetricsRoute
   AuthenticatedAdminContentNewsRoute: typeof AuthenticatedAdminContentNewsRoute
   AuthenticatedAdminContentProgramsRoute: typeof AuthenticatedAdminContentProgramsRoute
+  AuthenticatedAdminContentReportsRoute: typeof AuthenticatedAdminContentReportsRoute
   AuthenticatedAdminContentSectionsRoute: typeof AuthenticatedAdminContentSectionsRoute
   AuthenticatedAdminContentSeoRoute: typeof AuthenticatedAdminContentSeoRoute
   AuthenticatedAdminContentSettingsRoute: typeof AuthenticatedAdminContentSettingsRoute
@@ -940,6 +961,8 @@ const AuthenticatedAdminContentRouteChildren: AuthenticatedAdminContentRouteChil
     AuthenticatedAdminContentNewsRoute: AuthenticatedAdminContentNewsRoute,
     AuthenticatedAdminContentProgramsRoute:
       AuthenticatedAdminContentProgramsRoute,
+    AuthenticatedAdminContentReportsRoute:
+      AuthenticatedAdminContentReportsRoute,
     AuthenticatedAdminContentSectionsRoute:
       AuthenticatedAdminContentSectionsRoute,
     AuthenticatedAdminContentSeoRoute: AuthenticatedAdminContentSeoRoute,

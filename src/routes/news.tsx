@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Container } from "@/components/common/Container";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { newsPostsQueryOptions } from "@/lib/content.queries";
+import { useSeoOverride } from "@/lib/use-seo-override";
 
 export const Route = createFileRoute("/news")({
   loader: ({ context }) =>
@@ -40,6 +41,8 @@ function formatDate(iso: string) {
 
 function NewsPage() {
   const { data: posts } = useSuspenseQuery(newsPostsQueryOptions);
+  useSeoOverride("/news");
+
 
   return (
     <section className="pb-24">

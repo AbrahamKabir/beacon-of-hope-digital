@@ -11,7 +11,7 @@ export const getHomeContentPreview = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<HomeContent> => {
     const { supabase } = context;
 
-    const [slidesRes, sectionsRes, metricsRes, founderRes] = await Promise.all([
+    const [slidesRes, sectionsRes, metricsRes, founderRes, testimonialsRes] = await Promise.all([
       supabase
         .from("home_hero_slides")
         .select(
@@ -21,7 +21,7 @@ export const getHomeContentPreview = createServerFn({ method: "GET" })
       supabase
         .from("home_sections")
         .select(
-          "section_key, eyebrow, title, body, media_url, media_alt, cta_label, cta_href, extra",
+          "section_key, eyebrow, title, body, media_url, media_alt, cta_label, cta_href, extra, visible, sort_order",
         ),
       supabase
         .from("impact_metrics")
@@ -34,6 +34,10 @@ export const getHomeContentPreview = createServerFn({ method: "GET" })
         )
         .eq("is_active", true)
         .maybeSingle(),
+      supabase
+        .from("testimonials")
+        .select("id, author, role, quote, quote_bn, avatar_url, featured, sort_order")
+        .order("sort_order", { ascending: true }),
     ]);
 
     if (slidesRes.error) throw slidesRes.error;
@@ -41,21 +45,29 @@ export const getHomeContentPreview = createServerFn({ method: "GET" })
     if (metricsRes.error) throw metricsRes.error;
     if (founderRes.error) throw founderRes.error;
 
+    const sectionRows = [...(sectionsRes.data ?? [])];
+    sectionRows.sort((a, b) => {
+      const ao = a.sort_order ?? 999;
+      const bo = b.sort_order ?? 999;
+      if (ao !== bo) return ao - bo;
+      return a.section_key.localeCompare(b.section_key);
+    });
     const sections: HomeContent["sections"] = {};
-    for (const row of sectionsRes.data ?? []) {
-      sections[row.section_key] = {
-        ...row,
-        extra: (row.extra ?? {}) as Json,
-      };
+    const sectionOrder: string[] = [];
+    for (const row of sectionRows) {
+      sections[row.section_key] = { ...row, extra: (row.extra ?? {}) as Json };
+      sectionOrder.push(row.section_key);
     }
 
     return {
       slides: (slidesRes.data ?? []) as HomeContent["slides"],
       sections,
+      sectionOrder,
       metrics: (metricsRes.data ?? []).map((m) => ({
         ...m,
         value: Number(m.value),
       })),
       founder: (founderRes.data ?? null) as HomeContent["founder"],
+      testimonials: (testimonialsRes.data ?? []) as HomeContent["testimonials"],
     };
   });
