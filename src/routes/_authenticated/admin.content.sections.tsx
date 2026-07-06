@@ -57,6 +57,9 @@ function SectionsEditor() {
           {(q.error as Error).message}
         </p>
       )}
+      <div className="mt-6">
+        <SectionsReorderBar />
+      </div>
       <div className="mt-6 space-y-5">
         {KEYS.map((k, i) => {
           const existing = q.data?.find((s) => s.section_key === k.key);
