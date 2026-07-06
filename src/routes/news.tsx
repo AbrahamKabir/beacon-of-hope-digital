@@ -53,7 +53,7 @@ function NewsPage() {
         />
 
         <div className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => (
+          {posts.map((post, i) => (
             <Link
               key={post.id}
               to="/news/$slug"
@@ -61,14 +61,14 @@ function NewsPage() {
               className="group flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-canvas shadow-clay-sm transition hover:shadow-clay"
             >
               {post.cover_url ? (
-                <div className="aspect-[16/10] overflow-hidden">
-                  <img
-                    src={post.cover_url}
-                    alt={post.cover_alt ?? post.title}
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                    loading="lazy"
-                  />
-                </div>
+                <SmartImage
+                  src={post.cover_url}
+                  alt={post.cover_alt ?? post.title}
+                  priority={i === 0}
+                  aspectClassName="aspect-[16/10]"
+                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                  className="transition duration-700 group-hover:scale-[1.04]"
+                />
               ) : null}
               <div className="flex flex-1 flex-col gap-3 p-6">
                 <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
