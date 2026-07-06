@@ -10,6 +10,7 @@ import { Field, TextInput, TextArea, PrimaryButton } from "@/components/admin/Cm
 import { PublishConfirm } from "@/components/admin/PublishConfirm";
 import { homeSectionSchema, type HomeSectionInput } from "@/lib/cms-schemas";
 import { useZodDraft } from "@/lib/use-zod-draft";
+import { SectionsReorderBar } from "@/components/admin/SectionsReorderBar";
 
 interface HomeSection extends HomeSectionInput {
   id: string;
