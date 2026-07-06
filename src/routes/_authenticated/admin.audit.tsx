@@ -31,6 +31,41 @@ const KNOWN_EVENTS = [
   "login_failure",
 ] as const;
 
+function csvEscape(v: unknown): string {
+  if (v === null || v === undefined) return "";
+  const s = typeof v === "string" ? v : JSON.stringify(v);
+  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+
+function exportCsv(rows: AuditRow[], filter: string) {
+  const headers = ["created_at", "event_type", "email", "ip_address", "user_id", "user_agent", "metadata"];
+  const lines = [headers.join(",")];
+  for (const r of rows) {
+    lines.push(
+      [
+        r.created_at,
+        r.event_type,
+        r.email,
+        r.ip_address,
+        r.user_id,
+        r.user_agent,
+        r.metadata,
+      ].map(csvEscape).join(","),
+    );
+  }
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  a.href = url;
+  a.download = `audit-log_${filter}_${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 export const Route = createFileRoute("/_authenticated/admin/audit")({
   head: () => ({
     meta: [
