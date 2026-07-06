@@ -37,6 +37,8 @@ export const Route = createFileRoute("/our-work/")({
 
 function OurWorkIndex() {
   const { data: programs } = useSuspenseQuery(programsQueryOptions);
+  useSeoOverride("/our-work");
+
 
   return (
     <section className="pb-24">
