@@ -9,6 +9,7 @@ import {
   Check,
 } from "lucide-react";
 import { Container } from "@/components/common/Container";
+import { buildSeoHead, loadSeo } from "@/lib/seo-head";
 
 const AMOUNTS = [500, 1000, 2500, 5000, 10000] as const;
 
