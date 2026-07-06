@@ -98,10 +98,12 @@ function NewsDetail() {
       {post.cover_url ? (
         <Container className="mt-10">
           <div className="overflow-hidden rounded-3xl shadow-clay-sm">
-            <img
+            <SmartImage
               src={post.cover_url}
               alt={post.cover_alt ?? post.title}
-              className="w-full object-cover"
+              priority
+              aspectClassName="aspect-[16/9]"
+              sizes="(min-width: 1024px) 960px, 100vw"
             />
           </div>
         </Container>
