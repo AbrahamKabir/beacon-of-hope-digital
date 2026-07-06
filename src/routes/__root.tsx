@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
+import { A11yProvider } from "@/lib/a11y-settings";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SkipLink } from "@/components/layout/SkipLink";
@@ -166,18 +167,20 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LanguageProvider>
-        <SkipLink />
-        <SiteHeader />
-        <main id="main" className="pt-24 sm:pt-28">
-          <PageTransition>
-            <Outlet />
-          </PageTransition>
-        </main>
-        <SiteFooter />
+      <A11yProvider>
+        <LanguageProvider>
+          <SkipLink />
+          <SiteHeader />
+          <main id="main" className="pt-24 sm:pt-28">
+            <PageTransition>
+              <Outlet />
+            </PageTransition>
+          </main>
+          <SiteFooter />
 
-        <Toaster position="bottom-right" richColors closeButton />
-      </LanguageProvider>
+          <Toaster position="bottom-right" richColors closeButton />
+        </LanguageProvider>
+      </A11yProvider>
     </QueryClientProvider>
   );
 }
