@@ -8,6 +8,7 @@ import { FutureVisionSection } from "@/components/home/FutureVisionSection";
 import { VideoStorySection } from "@/components/home/VideoStorySection";
 import { ImpactMetricsSection } from "@/components/home/ImpactMetricsSection";
 import { FounderSpotlight } from "@/components/home/FounderSpotlight";
+import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) =>
@@ -27,16 +28,25 @@ function Home() {
 
 function HomeContent() {
   const { data } = useSuspenseQuery(homeContentQueryOptions);
-  const { slides, sections, metrics, founder } = data;
+  const { slides, sections, sectionOrder, metrics, founder, testimonials } = data;
+
+  const isVisible = (key: string) => sectionOrder.length === 0 || sectionOrder.includes(key);
 
   return (
     <>
       <KenBurnsHero slides={slides} />
-      <ProverbSection section={sections.proverb} />
-      <FutureVisionSection section={sections.future_vision} />
-      <VideoStorySection section={sections.video_story} />
+      {isVisible("proverb") && sections.proverb && <ProverbSection section={sections.proverb} />}
+      {isVisible("future_vision") && sections.future_vision && (
+        <FutureVisionSection section={sections.future_vision} />
+      )}
+      {isVisible("video_story") && sections.video_story && (
+        <VideoStorySection section={sections.video_story} />
+      )}
       <ImpactMetricsSection metrics={metrics} />
-      <FounderSpotlight section={sections.founder_spotlight} founder={founder} />
+      {isVisible("founder_spotlight") && sections.founder_spotlight && (
+        <FounderSpotlight section={sections.founder_spotlight} founder={founder} />
+      )}
+      <TestimonialsSection testimonials={testimonials} />
     </>
   );
 }
