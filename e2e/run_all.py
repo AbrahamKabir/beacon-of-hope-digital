@@ -13,6 +13,7 @@ TESTS = [
     "test_cms_public_sync.py",
     "test_cms_content_previews.py",
     "test_perf_budget.py",
+    "test_rbac_flow.py",
 ]
 
 failed = []
