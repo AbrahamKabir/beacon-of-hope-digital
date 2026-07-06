@@ -94,11 +94,12 @@ function GalleryPage() {
               >
                 <div className="aspect-[4/3] overflow-hidden bg-muted">
                   {a.cover_url ? (
-                    <img
+                    <SmartImage
                       src={a.cover_url}
                       alt={pick(a, "title")}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                      priority={false}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="transition duration-700 group-hover:scale-105"
                     />
                   ) : (
                     <div className="grid h-full w-full place-items-center text-muted-foreground">
