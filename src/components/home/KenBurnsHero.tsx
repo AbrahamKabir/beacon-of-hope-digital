@@ -53,7 +53,9 @@ export function KenBurnsHero({ slides }: { slides: HeroSlide[] }) {
                 i === active && !reduced && "animate-kenburns",
               )}
               loading={i === 0 ? "eager" : "lazy"}
-              decoding="async"
+              // @ts-expect-error fetchpriority is valid HTML but not yet in React types
+              fetchpriority={i === 0 ? "high" : "auto"}
+              decoding={i === 0 ? "sync" : "async"}
             />
             <div
               aria-hidden="true"
