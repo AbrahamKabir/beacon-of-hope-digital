@@ -14,19 +14,27 @@ import { buildSeoHead, loadSeo } from "@/lib/seo-head";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
-    const [seo] = await Promise.all([
+    const [seo, home] = await Promise.all([
       loadSeo(context.queryClient, "/"),
       context.queryClient.ensureQueryData(homeContentQueryOptions),
     ]);
-    return { seo };
+    return { seo, lcp: home?.slides?.[0]?.image_url ?? null };
   },
-  head: ({ loaderData }) =>
-    buildSeoHead(loaderData?.seo, {
+  head: ({ loaderData }) => {
+    const base = buildSeoHead(loaderData?.seo, {
       title: "Abdul Ali Shebashram — Elder care, healthcare & education in Manikganj",
       description:
         "A philanthropic trust honoring Haji Abdul Ali — providing free elder care, medical services, and education in Harirampur, Manikganj, Bangladesh.",
       path: "/",
-    }),
+    });
+    if (loaderData?.lcp) {
+      base.links = [
+        ...(base.links ?? []),
+        { rel: "preload", as: "image", href: loaderData.lcp, fetchpriority: "high" },
+      ];
+    }
+    return base;
+  },
   component: Home,
   errorComponent: HomeError,
   pendingComponent: HomeSkeleton,

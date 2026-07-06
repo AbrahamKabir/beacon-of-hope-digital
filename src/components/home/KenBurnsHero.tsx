@@ -5,26 +5,15 @@ import type { HeroSlide } from "@/lib/home-content.functions";
 import { CtaLink } from "@/components/common/CtaButton";
 import { Container } from "@/components/common/Container";
 import { useTranslation } from "@/i18n/LanguageProvider";
+import { usePrefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const AUTOPLAY_MS = 6000;
 
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const q = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(q.matches);
-    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
-    q.addEventListener("change", onChange);
-    return () => q.removeEventListener("change", onChange);
-  }, []);
-  return reduced;
-}
-
 export function KenBurnsHero({ slides }: { slides: HeroSlide[] }) {
   const { t } = useTranslation();
   const [active, setActive] = useState(0);
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
     if (slides.length <= 1 || reduced) return;
@@ -64,7 +53,9 @@ export function KenBurnsHero({ slides }: { slides: HeroSlide[] }) {
                 i === active && !reduced && "animate-kenburns",
               )}
               loading={i === 0 ? "eager" : "lazy"}
-              decoding="async"
+              // @ts-expect-error fetchpriority is valid HTML but not yet in React types
+              fetchpriority={i === 0 ? "high" : "auto"}
+              decoding={i === 0 ? "sync" : "async"}
             />
             <div
               aria-hidden="true"
