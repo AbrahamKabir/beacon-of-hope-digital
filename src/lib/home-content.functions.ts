@@ -24,6 +24,19 @@ export interface HomeSection {
   cta_label: string | null;
   cta_href: string | null;
   extra: Json;
+  visible?: boolean | null;
+  sort_order?: number | null;
+}
+
+export interface Testimonial {
+  id: string;
+  author: string;
+  role: string | null;
+  quote: string;
+  quote_bn?: string | null;
+  avatar_url: string | null;
+  featured: boolean;
+  sort_order: number;
 }
 
 export interface ImpactMetric {
