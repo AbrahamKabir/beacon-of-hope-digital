@@ -190,9 +190,10 @@ function TestimonialCard({ row }: { row: Testimonial }) {
         </button>
         <PublishConfirm
           published={row.published}
-          onConfirm={() => togglePublish(!row.published)}
-          label={row.author}
+          onConfirm={togglePublish}
+          itemLabel={row.author}
         />
+
         <button
           onClick={remove}
           className="ml-auto inline-flex items-center gap-1 rounded-full border border-destructive/40 px-3 py-1.5 text-[11px] uppercase tracking-wider text-destructive transition hover:bg-destructive/5"
