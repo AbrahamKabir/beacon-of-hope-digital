@@ -4,26 +4,23 @@ import { Container } from "@/components/common/Container";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { newsPostsQueryOptions } from "@/lib/content.queries";
 import { useSeoOverride } from "@/lib/use-seo-override";
+import { buildSeoHead, loadSeo } from "@/lib/seo-head";
 
 export const Route = createFileRoute("/news")({
-  loader: ({ context }) =>
-    context.queryClient.ensureQueryData(newsPostsQueryOptions),
-  head: () => ({
-    meta: [
-      { title: "News — Abdul Ali Shebashram" },
-      {
-        name: "description",
-        content:
-          "Stories, announcements, and gallery updates from Abdul Ali Shebashram's campus and community programs.",
-      },
-      { property: "og:title", content: "News — Abdul Ali Shebashram" },
-      {
-        property: "og:description",
-        content:
-          "Announcements, blog posts, and gallery updates from our campus and community programs.",
-      },
-    ],
-  }),
+  loader: async ({ context }) => {
+    const [seo] = await Promise.all([
+      loadSeo(context.queryClient, "/news"),
+      context.queryClient.ensureQueryData(newsPostsQueryOptions),
+    ]);
+    return { seo };
+  },
+  head: ({ loaderData }) =>
+    buildSeoHead(loaderData?.seo, {
+      title: "News — Abdul Ali Shebashram",
+      description:
+        "Stories, announcements, and gallery updates from Abdul Ali Shebashram's campus and community programs.",
+      path: "/news",
+    }),
   component: NewsPage,
 });
 
