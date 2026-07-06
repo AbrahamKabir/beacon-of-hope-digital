@@ -13,7 +13,7 @@ const AUTOPLAY_MS = 6000;
 export function KenBurnsHero({ slides }: { slides: HeroSlide[] }) {
   const { t } = useTranslation();
   const [active, setActive] = useState(0);
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
     if (slides.length <= 1 || reduced) return;
