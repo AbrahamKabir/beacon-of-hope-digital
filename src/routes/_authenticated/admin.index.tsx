@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { LayoutDashboard, FileText, Users, Newspaper, Mail, HandHeart, Image as ImageIcon } from "lucide-react";
+import { LayoutDashboard, FileText, Users, Newspaper, Mail, HandHeart, Image as ImageIcon, ShieldCheck, FileClock } from "lucide-react";
+import { useIsAdmin } from "@/hooks/use-roles";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 
 function AdminDashboard() {
   const { user } = Route.useRouteContext();
+  const { isAdmin } = useIsAdmin();
 
   const tiles = [
     { icon: FileText, label: "CMS content", to: "/admin/content", desc: "Edit hero, sections, metrics, founder, programs, news." },
@@ -21,6 +23,12 @@ function AdminDashboard() {
     { icon: ImageIcon, label: "Media library", to: "/admin/media", desc: "Upload and organize images for CMS pages." },
     { icon: Newspaper, label: "News posts", to: "/admin/content/news", desc: "Publish and update announcements." },
     { icon: Users, label: "Founder", to: "/admin/content/founder", desc: "Update the founder profile and bio." },
+    ...(isAdmin
+      ? [
+          { icon: ShieldCheck, label: "User roles", to: "/admin/users" as const, desc: "Invite users and assign admin, editor, or viewer roles." },
+          { icon: FileClock, label: "Audit log", to: "/admin/audit" as const, desc: "Review recent role changes and sign-in events." },
+        ]
+      : []),
   ];
 
   return (

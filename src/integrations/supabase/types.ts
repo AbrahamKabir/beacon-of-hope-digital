@@ -601,6 +601,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_assign_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _target: string
+        }
+        Returns: undefined
+      }
+      admin_list_users_with_roles: {
+        Args: never
+        Returns: {
+          created_at: string
+          email: string
+          last_sign_in_at: string
+          roles: Database["public"]["Enums"]["app_role"][]
+          user_id: string
+        }[]
+      }
+      admin_revoke_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _target: string
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -609,6 +633,10 @@ export type Database = {
         Returns: boolean
       }
       is_content_editor: { Args: { _user_id: string }; Returns: boolean }
+      my_roles: {
+        Args: never
+        Returns: Database["public"]["Enums"]["app_role"][]
+      }
       recent_login_failures: {
         Args: { _email: string; _ip: string }
         Returns: number
