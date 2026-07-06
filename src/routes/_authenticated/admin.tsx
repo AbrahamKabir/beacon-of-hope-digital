@@ -8,7 +8,12 @@ import {
   Image as ImageIcon,
   ArrowLeft,
   FileText,
+  Users,
+  FileClock,
+  Loader2,
+  ShieldOff,
 } from "lucide-react";
+import { useMyRoles } from "@/hooks/use-roles";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -20,13 +25,15 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminLayout,
 });
 
-const nav = [
-  { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
-  { to: "/admin/content", label: "Content", icon: FileText },
-  { to: "/admin/contacts", label: "Contacts", icon: Mail },
-  { to: "/admin/volunteers", label: "Volunteers", icon: HandHeart },
-  { to: "/admin/media", label: "Media", icon: ImageIcon },
-];
+const baseNav = [
+  { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true, adminOnly: false },
+  { to: "/admin/content", label: "Content", icon: FileText, adminOnly: false },
+  { to: "/admin/contacts", label: "Contacts", icon: Mail, adminOnly: false },
+  { to: "/admin/volunteers", label: "Volunteers", icon: HandHeart, adminOnly: false },
+  { to: "/admin/media", label: "Media", icon: ImageIcon, adminOnly: false },
+  { to: "/admin/users", label: "Users", icon: Users, adminOnly: true },
+  { to: "/admin/audit", label: "Audit", icon: FileClock, adminOnly: true },
+] as const;
 
 function AdminLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
