@@ -3,6 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { Loader2, Mail, Phone, MessageCircle, MapPin, Send, CheckCircle2 } from "lucide-react";
 import { Container } from "@/components/common/Container";
+import { buildSeoHead, loadSeo } from "@/lib/seo-head";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Please share your name.").max(120),
