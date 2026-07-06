@@ -264,3 +264,31 @@
     transform: none !important;
   }
 }
+
+/* User-controlled accessibility settings (persisted via A11yProvider). */
+html.a11y-reduced-motion,
+html.a11y-reduced-motion * {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+html.a11y-reduced-motion [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+html.a11y-larger-text { font-size: 112.5%; }
+html.a11y-high-contrast {
+  --foreground: oklch(0.15 0.02 148);
+  --muted-foreground: oklch(0.28 0.02 148);
+  --border: oklch(0.35 0.02 148);
+}
+html.a11y-high-contrast :focus-visible {
+  outline: 3px solid currentColor !important;
+  outline-offset: 2px !important;
+}
+html.a11y-underline-links a:not([class*="rounded-full"]):not(nav a) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
