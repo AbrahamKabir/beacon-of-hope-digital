@@ -10,10 +10,23 @@ import { ImpactMetricsSection } from "@/components/home/ImpactMetricsSection";
 import { FounderSpotlight } from "@/components/home/FounderSpotlight";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { useSeoOverride } from "@/lib/use-seo-override";
+import { buildSeoHead, loadSeo } from "@/lib/seo-head";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) =>
-    context.queryClient.ensureQueryData(homeContentQueryOptions),
+  loader: async ({ context }) => {
+    const [seo] = await Promise.all([
+      loadSeo(context.queryClient, "/"),
+      context.queryClient.ensureQueryData(homeContentQueryOptions),
+    ]);
+    return { seo };
+  },
+  head: ({ loaderData }) =>
+    buildSeoHead(loaderData?.seo, {
+      title: "Abdul Ali Shebashram — Elder care, healthcare & education in Manikganj",
+      description:
+        "A philanthropic trust honoring Haji Abdul Ali — providing free elder care, medical services, and education in Harirampur, Manikganj, Bangladesh.",
+      path: "/",
+    }),
   component: Home,
   errorComponent: HomeError,
   pendingComponent: HomeSkeleton,
