@@ -228,7 +228,8 @@ export function SiteFooter() {
           )}
 
 
-          <div className="flex flex-col items-start gap-1 text-xs text-muted-foreground md:items-end">
+          <div className="flex flex-col items-start gap-3 text-xs text-muted-foreground md:items-end">
+            <AccessibilityMenu />
             <span>
               © {year} {dict.brand.name}. {t("footer.rights")}
             </span>
