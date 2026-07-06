@@ -9,6 +9,7 @@ import { VideoStorySection } from "@/components/home/VideoStorySection";
 import { ImpactMetricsSection } from "@/components/home/ImpactMetricsSection";
 import { FounderSpotlight } from "@/components/home/FounderSpotlight";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
+import { useSeoOverride } from "@/lib/use-seo-override";
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) =>
