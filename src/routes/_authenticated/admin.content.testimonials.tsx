@@ -126,12 +126,13 @@ function TestimonialCard({ row }: { row: Testimonial }) {
     qc.invalidateQueries({ queryKey: ["cms", "testimonials"] });
   }
 
-  async function togglePublish(next: boolean) {
+  async function togglePublish(next: boolean): Promise<void> {
     const { error } = await supabase.from("testimonials").update({ published: next }).eq("id", row.id);
-    if (error) return toast.error(error.message);
+    if (error) throw error;
     toast.success(next ? "Published" : "Unpublished");
     qc.invalidateQueries({ queryKey: ["cms", "testimonials"] });
   }
+
 
   async function remove() {
     const { error } = await supabase.from("testimonials").delete().eq("id", row.id);

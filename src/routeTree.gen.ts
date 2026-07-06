@@ -39,6 +39,7 @@ import { Route as AuthenticatedAdminPreviewIndexRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminContentIndexRouteImport } from './routes/_authenticated/admin.content.index'
 import { Route as ApiPublicMediaSplatRouteImport } from './routes/api/public/media.$'
 import { Route as ApiPublicAuthLoginRouteImport } from './routes/api/public/auth.login'
+import { Route as AuthenticatedAdminContentTestimonialsRouteImport } from './routes/_authenticated/admin.content.testimonials'
 import { Route as AuthenticatedAdminContentSectionsRouteImport } from './routes/_authenticated/admin.content.sections'
 import { Route as AuthenticatedAdminContentProgramsRouteImport } from './routes/_authenticated/admin.content.programs'
 import { Route as AuthenticatedAdminContentNewsRouteImport } from './routes/_authenticated/admin.content.news'
@@ -205,6 +206,12 @@ const ApiPublicAuthLoginRoute = ApiPublicAuthLoginRouteImport.update({
   path: '/api/public/auth/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminContentTestimonialsRoute =
+  AuthenticatedAdminContentTestimonialsRouteImport.update({
+    id: '/testimonials',
+    path: '/testimonials',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
+  } as any)
 const AuthenticatedAdminContentSectionsRoute =
   AuthenticatedAdminContentSectionsRouteImport.update({
     id: '/sections',
@@ -298,6 +305,7 @@ export interface FileRoutesByFullPath {
   '/admin/content/news': typeof AuthenticatedAdminContentNewsRoute
   '/admin/content/programs': typeof AuthenticatedAdminContentProgramsRoute
   '/admin/content/sections': typeof AuthenticatedAdminContentSectionsRoute
+  '/admin/content/testimonials': typeof AuthenticatedAdminContentTestimonialsRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/admin/content/': typeof AuthenticatedAdminContentIndexRoute
@@ -335,6 +343,7 @@ export interface FileRoutesByTo {
   '/admin/content/news': typeof AuthenticatedAdminContentNewsRoute
   '/admin/content/programs': typeof AuthenticatedAdminContentProgramsRoute
   '/admin/content/sections': typeof AuthenticatedAdminContentSectionsRoute
+  '/admin/content/testimonials': typeof AuthenticatedAdminContentTestimonialsRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/admin/content': typeof AuthenticatedAdminContentIndexRoute
@@ -378,6 +387,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/content/news': typeof AuthenticatedAdminContentNewsRoute
   '/_authenticated/admin/content/programs': typeof AuthenticatedAdminContentProgramsRoute
   '/_authenticated/admin/content/sections': typeof AuthenticatedAdminContentSectionsRoute
+  '/_authenticated/admin/content/testimonials': typeof AuthenticatedAdminContentTestimonialsRoute
   '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
   '/_authenticated/admin/content/': typeof AuthenticatedAdminContentIndexRoute
@@ -421,6 +431,7 @@ export interface FileRouteTypes {
     | '/admin/content/news'
     | '/admin/content/programs'
     | '/admin/content/sections'
+    | '/admin/content/testimonials'
     | '/api/public/auth/login'
     | '/api/public/media/$'
     | '/admin/content/'
@@ -458,6 +469,7 @@ export interface FileRouteTypes {
     | '/admin/content/news'
     | '/admin/content/programs'
     | '/admin/content/sections'
+    | '/admin/content/testimonials'
     | '/api/public/auth/login'
     | '/api/public/media/$'
     | '/admin/content'
@@ -500,6 +512,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/content/news'
     | '/_authenticated/admin/content/programs'
     | '/_authenticated/admin/content/sections'
+    | '/_authenticated/admin/content/testimonials'
     | '/api/public/auth/login'
     | '/api/public/media/$'
     | '/_authenticated/admin/content/'
@@ -741,6 +754,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAuthLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/content/testimonials': {
+      id: '/_authenticated/admin/content/testimonials'
+      path: '/testimonials'
+      fullPath: '/admin/content/testimonials'
+      preLoaderRoute: typeof AuthenticatedAdminContentTestimonialsRouteImport
+      parentRoute: typeof AuthenticatedAdminContentRoute
+    }
     '/_authenticated/admin/content/sections': {
       id: '/_authenticated/admin/content/sections'
       path: '/sections'
@@ -821,6 +841,7 @@ interface AuthenticatedAdminContentRouteChildren {
   AuthenticatedAdminContentNewsRoute: typeof AuthenticatedAdminContentNewsRoute
   AuthenticatedAdminContentProgramsRoute: typeof AuthenticatedAdminContentProgramsRoute
   AuthenticatedAdminContentSectionsRoute: typeof AuthenticatedAdminContentSectionsRoute
+  AuthenticatedAdminContentTestimonialsRoute: typeof AuthenticatedAdminContentTestimonialsRoute
   AuthenticatedAdminContentIndexRoute: typeof AuthenticatedAdminContentIndexRoute
 }
 
@@ -836,6 +857,8 @@ const AuthenticatedAdminContentRouteChildren: AuthenticatedAdminContentRouteChil
       AuthenticatedAdminContentProgramsRoute,
     AuthenticatedAdminContentSectionsRoute:
       AuthenticatedAdminContentSectionsRoute,
+    AuthenticatedAdminContentTestimonialsRoute:
+      AuthenticatedAdminContentTestimonialsRoute,
     AuthenticatedAdminContentIndexRoute: AuthenticatedAdminContentIndexRoute,
   }
 
