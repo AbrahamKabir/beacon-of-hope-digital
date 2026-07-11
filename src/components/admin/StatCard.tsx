@@ -58,8 +58,7 @@ export function StatCard({
 
   if (!to) return inner;
   return (
-    // @ts-expect-error TanStack Link accepts any string via 'to' at authored sites.
-    <Link to={to} className="block">
+    <Link to={to as string} className="block">
       {inner}
     </Link>
   );
