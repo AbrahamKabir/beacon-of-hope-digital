@@ -6,6 +6,7 @@ import { LanguageToggle } from "./LanguageToggle";
 import { CtaLink } from "@/components/common/CtaButton";
 import { Logo } from "@/components/brand/Logo";
 import { AccessibilityMenu } from "./AccessibilityMenu";
+import { AdminHeaderLink } from "./AdminHeaderLink";
 
 interface Props {
   open: boolean;
@@ -65,6 +66,7 @@ export function MobileNav({ open, onOpenChange }: Props) {
           ))}
         </nav>
         <div className="mt-auto flex flex-col gap-3 border-t border-border/50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <AdminHeaderLink variant="mobile" />
           <LanguageToggle />
           <CtaLink to="/donate" variant="donate">
             {t("nav.donate")}
