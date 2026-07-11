@@ -411,6 +411,45 @@ export type Database = {
         }
         Relationships: []
       }
+      invites: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          status: string
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          status?: string
+          token?: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          status?: string
+          token?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       login_attempts: {
         Row: {
           attempted_at: string
@@ -921,6 +960,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_invite: {
+        Args: { _token: string }
+        Returns: {
+          assigned_role: Database["public"]["Enums"]["app_role"]
+        }[]
+      }
       admin_assign_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -952,6 +997,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_at_least_admin: { Args: { _user_id: string }; Returns: boolean }
       is_content_editor: { Args: { _user_id: string }; Returns: boolean }
       my_roles: {
         Args: never
@@ -960,6 +1006,15 @@ export type Database = {
       recent_login_failures: {
         Args: { _email: string; _ip: string }
         Returns: number
+      }
+      verify_invite: {
+        Args: { _email: string; _token: string }
+        Returns: {
+          email: string
+          expires_at: string
+          role: Database["public"]["Enums"]["app_role"]
+          valid: boolean
+        }[]
       }
     }
     Enums: {
