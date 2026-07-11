@@ -116,9 +116,8 @@ function RowInner({ item }: { item: RecentListItem }) {
 
   if (!item.to) return body;
   return (
-    // @ts-expect-error dynamic to
     <Link
-      to={item.to}
+      to={item.to as string}
       className="block rounded-lg px-1 -mx-1 py-0.5 transition hover:bg-alabaster"
     >
       {body}
