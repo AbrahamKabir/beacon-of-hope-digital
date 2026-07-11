@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export type AppRole = "admin" | "editor" | "viewer";
+export type AppRole = "super_admin" | "admin" | "editor" | "viewer";
 
 /**
  * Fetches the current user's roles via the `my_roles()` SECURITY DEFINER RPC.
- * Cached across the session; the QueryClient is invalidated on sign in/out
- * by the root `onAuthStateChange` subscriber.
+ * Cached across the session; invalidated on sign in/out by the root
+ * onAuthStateChange listener.
  */
 export function useMyRoles() {
   return useQuery({
@@ -21,16 +21,28 @@ export function useMyRoles() {
   });
 }
 
+export function useIsSuperAdmin() {
+  const q = useMyRoles();
+  return { isSuperAdmin: (q.data ?? []).includes("super_admin"), loading: q.isLoading };
+}
+
 export function useIsAdmin() {
   const q = useMyRoles();
-  return { isAdmin: (q.data ?? []).includes("admin"), loading: q.isLoading };
+  const roles = q.data ?? [];
+  return {
+    isAdmin: roles.includes("super_admin") || roles.includes("admin"),
+    loading: q.isLoading,
+  };
 }
 
 export function useIsEditor() {
   const q = useMyRoles();
   const roles = q.data ?? [];
   return {
-    isEditor: roles.includes("admin") || roles.includes("editor"),
+    isEditor:
+      roles.includes("super_admin") ||
+      roles.includes("admin") ||
+      roles.includes("editor"),
     loading: q.isLoading,
   };
 }
