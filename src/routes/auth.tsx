@@ -248,10 +248,8 @@ function AuthPage() {
                   <input
                     type="password"
                     required
-                    minLength={mode === "signup" ? 8 : undefined}
-                    autoComplete={
-                      mode === "signin" ? "current-password" : "new-password"
-                    }
+                    minLength={undefined}
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
@@ -275,10 +273,6 @@ function AuthPage() {
                     className="mt-1.5 pl-1 text-xs text-destructive"
                   >
                     {passwordError}
-                  </p>
-                ) : mode === "signup" ? (
-                  <p className="mt-1.5 pl-1 text-xs text-muted-foreground">
-                    At least 8 characters.
                   </p>
                 ) : null}
               </label>
@@ -324,27 +318,7 @@ function AuthPage() {
 
           <div className="mt-6 text-center text-sm text-muted-foreground">
             {mode === "signin" ? (
-              <>
-                No account yet?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode("signup")}
-                  className="font-medium text-primary hover:underline"
-                >
-                  Create one
-                </button>
-              </>
-            ) : mode === "signup" ? (
-              <>
-                Already have an account?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode("signin")}
-                  className="font-medium text-primary hover:underline"
-                >
-                  Sign in
-                </button>
-              </>
+              <p className="text-xs">Access is invite-only. Ask an admin to send you an invitation.</p>
             ) : (
               <>
                 Remembered it?{" "}
