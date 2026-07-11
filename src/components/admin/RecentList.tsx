@@ -51,9 +51,8 @@ export function RecentList({
           <h2 className="font-editorial text-base">{title}</h2>
         </div>
         {viewAllTo ? (
-          // @ts-expect-error dynamic to
           <Link
-            to={viewAllTo}
+            to={viewAllTo as string}
             className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground transition hover:text-primary"
           >
             {viewAllLabel} →
