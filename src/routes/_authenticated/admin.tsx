@@ -13,7 +13,7 @@ import {
   Loader2,
   ShieldOff,
 } from "lucide-react";
-import { useMyRoles } from "@/hooks/use-roles";
+import { useMyRoles, useIsSuperAdmin, useIsAdmin, useIsEditor } from "@/hooks/use-roles";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
