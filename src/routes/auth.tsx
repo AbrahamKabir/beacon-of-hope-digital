@@ -77,7 +77,7 @@ function AuthPage() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) {
-        navigate({ to: search.redirect ?? "/", replace: true });
+        navigate({ to: search.redirect ?? "/admin", replace: true });
       }
     });
   }, [navigate, search.redirect]);

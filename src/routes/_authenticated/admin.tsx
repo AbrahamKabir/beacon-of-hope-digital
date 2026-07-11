@@ -13,7 +13,7 @@ import {
   Loader2,
   ShieldOff,
 } from "lucide-react";
-import { useMyRoles } from "@/hooks/use-roles";
+import { useMyRoles, useIsSuperAdmin, useIsAdmin, useIsEditor } from "@/hooks/use-roles";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -39,9 +39,17 @@ function AdminLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const rolesQ = useMyRoles();
   const roles = rolesQ.data ?? [];
-  const isAdmin = roles.includes("admin");
-  const isEditor = isAdmin || roles.includes("editor");
+  const { isSuperAdmin } = useIsSuperAdmin();
+  const { isAdmin } = useIsAdmin();
+  const { isEditor } = useIsEditor();
   const nav = baseNav.filter((n) => !n.adminOnly || isAdmin);
+  const roleLabel = isSuperAdmin
+    ? "Super admin"
+    : isAdmin
+    ? "Admin"
+    : isEditor
+    ? "Editor"
+    : roles[0] ?? "No role";
 
   return (
     <section className="min-h-[80vh] pb-16 pt-10">
@@ -55,7 +63,7 @@ function AdminLayout() {
           </Link>
           {!rolesQ.isLoading && (
             <span className="rounded-full border border-border bg-canvas px-3 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
-              {isAdmin ? "Admin" : isEditor ? "Editor" : roles[0] ?? "No role"}
+              {roleLabel}
             </span>
           )}
         </div>

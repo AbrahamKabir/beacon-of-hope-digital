@@ -29,7 +29,9 @@ export function RoleGate({
     );
   }
   const roles = q.data ?? [];
-  const ok = roles.some((r) => allow.includes(r));
+  // super_admin implicitly satisfies any admin/editor/viewer requirement.
+  const ok =
+    roles.includes("super_admin") || roles.some((r) => allow.includes(r));
   if (!ok) {
     return (
       <div

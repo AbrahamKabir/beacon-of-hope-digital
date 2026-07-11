@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 import { CtaLink } from "@/components/common/CtaButton";
 import { LanguageToggle } from "./LanguageToggle";
 import { MobileNav } from "./MobileNav";
+import { AdminHeaderLink } from "./AdminHeaderLink";
 import { useTranslation } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 import {
@@ -99,6 +100,7 @@ export function SiteHeader() {
         </div>
 
         <div className="flex items-center gap-2">
+          <AdminHeaderLink variant="desktop" />
           <LanguageToggle className="hidden md:inline-flex" />
           <CtaLink
             to="/donate"

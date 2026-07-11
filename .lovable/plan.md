@@ -1,88 +1,87 @@
+## What's actually going on
 
-## Goal
+An admin panel already exists under `/admin` with routes for Content (Hero, Sections, Metrics, Founder, Programs, News, Testimonials, Gallery, Reports, SEO, Settings), Contacts, Volunteers, Media, Users, and Audit — all with real CRUD. You're not seeing it because two things are broken/thin:
 
-Turn the CMS into an invite-only system with a seeded super admin, a proper invite → set-password flow, RLS enforcement, and subtle motion feedback throughout admin actions.
+1. **`super_admin` is locked out.** `src/routes/_authenticated/admin.tsx` computes `isAdmin = roles.includes("admin")` and `isEditor = isAdmin || roles.includes("editor")`. Neither includes `super_admin`, so when you (the seeded super admin) sign in you hit the "Editor access required" wall and never see the panel. Same bug in `admin.index.tsx` for the admin-only tiles, and in a few other places that hand-roll the role check instead of using `useIsAdmin` / `useIsSuperAdmin`.
+2. **The Overview page has no stats.** It's just a grid of navigation tiles. There is no "dashboard" surface with counts, recent activity, or KPIs — which is what you mean by "no admin panel with stats".
 
-## 1. Roles: add `super_admin`
+Also: post-login, an already-signed-in visit to `/auth` sends users to `/` (line 80) while a fresh sign-in sends them to `/admin` (line 152). Signed-in editors should land on `/admin` in both cases, and the site header should show an "Admin" link when signed in so the panel is discoverable.
 
-Migration:
-- `ALTER TYPE public.app_role ADD VALUE 'super_admin' BEFORE 'admin'` (and `'pending'` at the end for default lowest-privilege).
-- Update `bootstrap_first_admin` trigger → do nothing (disable auto-admin on signup; we seed manually).
-- Update `has_role` callers: treat `super_admin` as strictly greater than `admin`. Add helper `is_at_least_admin(uid)` = `has_role(uid,'super_admin') OR has_role(uid,'admin')`. Rewrite `admin_assign_role` / `admin_revoke_role` / `admin_list_users_with_roles` to accept super_admin callers and forbid non-super_admins from granting/revoking `super_admin`. Protect against removing the last super_admin (mirror current last-admin guard).
-- Seed super admin: in the same migration, `INSERT INTO public.user_roles(user_id, role) SELECT id, 'super_admin' FROM auth.users WHERE email='arko47681@gmail.com' ON CONFLICT DO NOTHING`. If the user doesn't exist yet, add a one-shot trigger on `auth.users` INSERT that promotes that specific email to super_admin, then no-ops.
+## Plan
 
-Note: We keep roles in the existing `public.user_roles` table (already the correct pattern per security rules) — not on profiles. The request says "add role column to profiles"; profile-column roles are a known privilege-escalation antipattern, so I'll keep the roles table and expose the highest role via a `profiles.primary_role` generated/derived view if useful — flag for confirmation.
+### 1. Fix the role gate everywhere (blocking bug)
 
-## 2. Kill public signup
+- `src/routes/_authenticated/admin.tsx`: replace the inline `roles.includes("admin")` / `includes("editor")` with the existing `useIsSuperAdmin`, `useIsAdmin`, `useIsEditor` hooks so `super_admin` counts as admin+editor. Nav filter uses `isAdmin` (which now includes super_admin). Role chip shows "Super admin" / "Admin" / "Editor" / "Viewer".
+- `src/routes/_authenticated/admin.index.tsx`: use `useIsAdmin` for the admin-only tiles.
+- Audit `RoleGate.tsx` and any other spot that does raw `.includes("admin")` — same fix.
 
-- `src/routes/auth.tsx`: remove `signup` mode entirely — drop the mode toggle button and any "Create account" link. Keep `signin` + `forgot`. Failed login keeps the current generic error.
-- `supabase--configure_auth` with `disable_signup: true` so the API itself rejects signups even if someone hits it directly.
-- Remove any nav/footer links pointing to `?mode=signup`.
+### 2. Build a real Overview dashboard (`admin.index.tsx`)
 
-## 3. Invites table + flow
+Replace the plain tile grid with a stats dashboard. Layout:
 
-New migration:
+```text
+┌─ Welcome, {email} ────────────── [role chip] ┐
+│                                              │
+│ ┌ Stat ┐ ┌ Stat ┐ ┌ Stat ┐ ┌ Stat ┐          │  animated count-up
+│ │ New  │ │ Pend │ │ Pub  │ │ Media│          │  using existing
+│ │ msgs │ │ vols │ │ news │ │ files│          │  AnimatedNumber
+│ └──────┘ └──────┘ └──────┘ └──────┘          │
+│                                              │
+│ ┌─ Recent contacts ─┐ ┌─ Recent volunteers ┐ │  last 5 rows,
+│ │ • name — status   │ │ • name — status    │ │  linking to their
+│ └───────────────────┘ └────────────────────┘ │  admin pages
+│                                              │
+│ ┌─ Content overview ────────────────────────┐│  counts per CMS
+│ │ Hero slides · Sections · Programs · News ││  table + "Edit"
+│ │ · Testimonials · Metrics · Gallery       ││
+│ └──────────────────────────────────────────┘│
+│                                              │
+│ ┌─ Users & invites (admin only) ────────────┐│
+│ │ Active users · Pending invites · Admins  ││
+│ └──────────────────────────────────────────┘│
+└──────────────────────────────────────────────┘
 ```
-CREATE TABLE public.invites (
-  id uuid pk default gen_random_uuid(),
-  email citext not null unique,
-  role app_role not null default 'editor',
-  status text not null default 'pending', -- pending|accepted|revoked|expired
-  invited_by uuid references auth.users,
-  token uuid not null default gen_random_uuid(),
-  expires_at timestamptz not null default now() + interval '7 days',
-  accepted_at timestamptz,
-  created_at, updated_at
-);
-```
-GRANTs for authenticated + service_role. RLS: only super_admin/admin can select/insert/update; anon has no access (token verification happens server-side).
 
-Server functions (`src/lib/invites.functions.ts`, `requireSupabaseAuth`):
-- `createInvite({email, role})` — assertAdmin, insert row, call `supabaseAdmin.auth.admin.inviteUserByEmail(email, { redirectTo: `${origin}/accept-invite?token=<token>` })`.
-- `listInvites()` — admin only.
-- `revokeInvite(id)` — admin only.
-- Public server route `/api/public/invites/verify` (POST) — takes `{ token, email }`, returns whether it's valid + not expired + not accepted. Uses `supabaseAdmin` after signature/token checks.
-- Public server route `/api/public/invites/accept` (POST) — takes `{ token, email, password }`, verifies invite, calls `supabaseAdmin.auth.admin.updateUserById` to set password, marks invite `accepted`, assigns role via `admin_assign_role` executed as service role bypass helper (new SECURITY DEFINER RPC `accept_invite_assign_role(_user, _role)` that requires a valid unaccepted invite exists).
+Stats to show (all via one new server fn `getAdminStats` in `src/lib/admin-stats.functions.ts`, `.middleware([requireSupabaseAuth])`, asserts `is_at_least_admin` or `is_content_editor`):
 
-Update `bootstrap_first_admin` → no auto-role. Default new users have zero roles (equivalent to "pending" — RLS denies everything).
+- Contact submissions: total, new (status='new'), last 5 with name/subject/status
+- Volunteer applications: total, pending, last 5
+- News posts: total published, total draft, last 5
+- Media assets: total count, total bytes
+- Programs / Testimonials / Hero slides / Sections / Metrics: counts
+- Users & invites (admin+): active user count, pending invite count, admins count
 
-## 4. Set-password page
+Wired via TanStack Query (`ensureQueryData` in loader, `useSuspenseQuery` in component). Counts use `<AnimatedNumber />` (already built). Recent-rows lists animate in with Framer Motion stagger (150–250ms). Cards use the existing clay design tokens — no new palette.
 
-New route `src/routes/accept-invite.tsx` (public):
-- Reads `?token=…` and email from Supabase recovery-style hash if present.
-- Calls verify endpoint; shows email (read-only), password + confirm fields.
-- On submit: calls accept endpoint, then `supabase.auth.signInWithPassword`, redirects to `/admin`.
-- On invalid/expired token: friendly error + link to `/auth`.
+### 3. Make the panel discoverable
 
-## 5. RLS review
+- `src/routes/auth.tsx` line 80: when already signed in, redirect editors/admins to `/admin` (fall back to `/` only for signed-in users with no role).
+- `src/components/layout/SiteHeader.tsx`: when signed in AND `isEditor`, show an "Admin" link in the header (desktop + mobile nav). Signed-out users see nothing new.
+- Add a "Sign out" affordance next to the Admin link that follows the sign-out hygiene pattern (cancel queries → clear cache → `supabase.auth.signOut()` → navigate to `/auth` replace).
 
-Audit each existing CMS table policy to ensure it uses `is_at_least_admin(auth.uid())` or `is_content_editor(auth.uid())` — not just "authenticated". Public reads (published content) remain via existing `TO anon` SELECT policies. Users with no role get zero write access and zero admin-read access. Document in security-memory.
+### 4. Small polish
 
-## 6. Admin users UI
+- Overview cards use `motion` fade+rise on mount (respecting `prefers-reduced-motion`).
+- Empty states ("No contacts yet") for each recent-rows list.
+- Loading skeleton for stat cards during Suspense fallback.
 
-`src/routes/_authenticated/admin.users.tsx`:
-- Rename "Send invite" flow to hit `createInvite` server fn.
-- Add "Pending invites" section (list, resend, revoke) driven by `listInvites`.
-- Add `super_admin` chip alongside admin/editor/viewer; only super_admins see the super_admin toggle.
-- Guard entire route with `super_admin OR admin` (super_admin required for granting admin/super_admin).
+## Files touched
 
-## 7. Animated feedback (Framer Motion, 150–300ms)
+**New**
+- `src/lib/admin-stats.functions.ts` — single `getAdminStats` server fn returning `{ counts, recent, users }`
+- `src/lib/admin-stats.queries.ts` — `adminStatsQueryOptions`
+- `src/components/admin/StatCard.tsx` — icon + label + `<AnimatedNumber />` + optional delta
+- `src/components/admin/RecentList.tsx` — reusable recent-rows list with stagger
 
-- Wrap toast usage with a small helper `notify.success/error/info` that fires sonner with `duration: 2500` and a checkmark icon; sonner already slide+fades.
-- Add `<AnimatedNumber value={n} />` in `src/components/common/AnimatedNumber.tsx` using `motion` + `useMotionValue`/`animate` for count-up on stat/counter changes. Apply in admin dashboard cards (`admin.index.tsx`) and any user/invite counts.
-- Micro-checkmark: reusable `<SuccessCheck />` (motion path draw) shown inline for 800ms after mutations in the invite form and role toggle buttons.
-- Confirm existing `PageTransition` respects `prefers-reduced-motion`; extend the new components to short-circuit animation when reduced motion is on.
+**Edited**
+- `src/routes/_authenticated/admin.tsx` — use `useIsSuperAdmin`/`useIsAdmin`/`useIsEditor`; fix role chip
+- `src/routes/_authenticated/admin.index.tsx` — full dashboard rewrite (stats + recent + content overview + users block)
+- `src/routes/auth.tsx` — already-signed-in redirect goes to `/admin` for editors
+- `src/components/layout/SiteHeader.tsx` + `MobileNav.tsx` — Admin link + Sign out when signed in
+- `src/components/admin/RoleGate.tsx` — accept `super_admin` in checks (verify only)
 
-## 8. 21st MCP for design inspiration
+## Out of scope (say the word and I'll add)
 
-21st is now available as a local MCP server (per desktop context). During implementation, I'll use `mcp_21st_win_3da295--search` for CMS dashboard / invite modal / stat card references and adapt patterns (not copy) into the existing clay/editorial design system.
-
-## Files touched (technical)
-
-- Migrations: enum extension, invites table + RLS, updated RPCs, super_admin seed.
-- New: `src/routes/accept-invite.tsx`, `src/lib/invites.functions.ts`, `src/routes/api/public/invites.verify.ts`, `src/routes/api/public/invites.accept.ts`, `src/components/common/AnimatedNumber.tsx`, `src/components/common/SuccessCheck.tsx`, `src/lib/notify.ts`.
-- Edited: `src/routes/auth.tsx` (drop signup), `src/routes/_authenticated/admin.users.tsx` (invites + super_admin), `src/routes/_authenticated/admin.index.tsx` (animated counters), `src/hooks/use-roles.ts` (add super_admin), `src/components/admin/RoleGate.tsx` (accept super_admin).
-
-## Open question
-
-Roles-in-profiles vs. dedicated `user_roles` table: the request says add a role enum to `profiles`, but Lovable's security guidance forbids this (privilege escalation vector). I'll keep the existing `user_roles` table as the source of truth and optionally expose a read-only `profiles.primary_role` view. Confirm this is acceptable, or say "put it on profiles anyway" and I'll add it with restrictive RLS.
+- Charts (line/bar for submissions over time). The stats block is numeric first; I'll add Recharts if you want visual trends.
+- Bulk actions on contacts/volunteers from the overview.
+- Per-role restricted overview (editors currently see everything except the Users & invites block).
