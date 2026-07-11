@@ -5,7 +5,7 @@ import { Loader2, Mail, Lock, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Container } from "@/components/common/Container";
 
-type Mode = "signin" | "signup" | "forgot";
+type Mode = "signin" | "forgot";
 
 const emailSchema = z
   .string()
@@ -26,7 +26,7 @@ const signinPasswordSchema = z
 
 const searchSchema = z.object({
   redirect: z.string().optional(),
-  mode: z.enum(["signin", "signup", "forgot"]).optional(),
+  mode: z.enum(["signin", "forgot"]).optional(),
   message: z.string().optional(),
 });
 
@@ -48,11 +48,12 @@ export const Route = createFileRoute("/auth")({
 
 function friendlyAuthError(message: string): string {
   const m = message.toLowerCase();
-  if (m.includes("invalid login")) return "Incorrect email or password.";
+  if (m.includes("invalid login") || m.includes("invalid credentials"))
+    return "Incorrect email or password.";
   if (m.includes("email not confirmed"))
     return "Please confirm your email address before signing in.";
-  if (m.includes("user already registered"))
-    return "An account with this email already exists.";
+  if (m.includes("signups not allowed") || m.includes("signup disabled"))
+    return "Access to the CMS is invite-only. Ask an administrator to invite you.";
   if (m.includes("rate limit"))
     return "Too many attempts. Please wait a moment and try again.";
   return message;
@@ -149,18 +150,6 @@ function AuthPage() {
         });
         if (error) throw error;
         navigate({ to: search.redirect ?? "/admin", replace: true });
-      } else if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: { emailRedirectTo: window.location.origin },
-        });
-        if (error) throw error;
-        setMessage({
-          type: "success",
-          text: "Account created. Check your email to confirm before signing in.",
-        });
-        switchMode("signin");
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(
           email.trim(),
@@ -184,24 +173,12 @@ function AuthPage() {
     }
   }
 
-  const title =
-    mode === "signin"
-      ? "Welcome back."
-      : mode === "signup"
-        ? "Join the editorial team."
-        : "Reset your password.";
+  const title = mode === "signin" ? "Welcome back." : "Reset your password.";
   const subtitle =
     mode === "signin"
-      ? "Sign in to access the content administration area."
-      : mode === "signup"
-        ? "Sign up to request content editor access from an administrator."
-        : "Enter your email and we'll send you a link to reset your password.";
-  const label =
-    mode === "signin"
-      ? "Sign in"
-      : mode === "signup"
-        ? "Create account"
-        : "Send reset link";
+      ? "Sign in to access the content administration area. Access is invite-only."
+      : "Enter your email and we'll send you a link to reset your password.";
+  const label = mode === "signin" ? "Sign in" : "Send reset link";
 
   return (
     <section className="min-h-[80vh] py-16">
@@ -271,10 +248,8 @@ function AuthPage() {
                   <input
                     type="password"
                     required
-                    minLength={mode === "signup" ? 8 : undefined}
-                    autoComplete={
-                      mode === "signin" ? "current-password" : "new-password"
-                    }
+                    minLength={undefined}
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
@@ -298,10 +273,6 @@ function AuthPage() {
                     className="mt-1.5 pl-1 text-xs text-destructive"
                   >
                     {passwordError}
-                  </p>
-                ) : mode === "signup" ? (
-                  <p className="mt-1.5 pl-1 text-xs text-muted-foreground">
-                    At least 8 characters.
                   </p>
                 ) : null}
               </label>
@@ -347,27 +318,7 @@ function AuthPage() {
 
           <div className="mt-6 text-center text-sm text-muted-foreground">
             {mode === "signin" ? (
-              <>
-                No account yet?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode("signup")}
-                  className="font-medium text-primary hover:underline"
-                >
-                  Create one
-                </button>
-              </>
-            ) : mode === "signup" ? (
-              <>
-                Already have an account?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode("signin")}
-                  className="font-medium text-primary hover:underline"
-                >
-                  Sign in
-                </button>
-              </>
+              <p className="text-xs">Access is invite-only. Ask an admin to send you an invitation.</p>
             ) : (
               <>
                 Remembered it?{" "}
